@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>方案一纸通 · 横版空白模板（1920×1080）</title>
+<!-- 一页纸讲清一套方案：顶部标题带 + 左侧行标签 + 4 列方案卡 + 底部公式条。
+     用法：把【】里的占位文字换成你的内容；不需要的行整行删掉。所有文字与数字均为占位，与任何公司无关。
+     字体：优先思源宋体/思源黑体（免费商用，需自行安装），没有时自动回退到系统宋体/黑体。 -->
+<style>
+:root{--ink:#2E1B0C;--dr:#8E1A14;--gold:#C9A063;--gl:rgba(201,160,99,.75);--red:#C8161D;--paper:#FBF6EC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:"Source Han Sans CN","Noto Sans CJK SC","Microsoft YaHei","SimHei",sans-serif;font-size:25px;color:var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.serif{font-family:"Source Han Serif CN","Noto Serif CJK SC","SimSun",serif}
+.top{height:104px;background:linear-gradient(180deg,#9A1E16,#7A1410);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:28px}
+.top h1{font-weight:900;font-size:62px;color:#F6E3B8;letter-spacing:.04em}
+.top .sub{font-size:26px;color:#EBCB8E;letter-spacing:.06em}
+.rule{margin:18px 50px 0;padding:8px 0;border-top:1px solid var(--gl);border-bottom:1px solid var(--gl);background:rgba(255,252,244,.6);text-align:center;font-weight:700;font-size:25px;color:#3A2414}
+.grid{flex:1;display:grid;grid-template-columns:150px repeat(4,1fr);gap:14px;margin:18px 50px 0}
+.lab{background:var(--dr);color:#F6E3B8;font-weight:900;font-size:30px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:4px;writing-mode:vertical-rl;letter-spacing:.2em}
+.card{background:rgba(255,253,248,.92);border:1px solid var(--gl);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.bar{height:64px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:36px;letter-spacing:.12em;color:#F8E7C4;background:var(--dr);border-bottom:2px solid var(--gold)}
+.card:nth-child(odd) .bar{background:#741219}
+.sec{padding:14px 22px;border-bottom:1px solid var(--gl)}
+.sec:last-child{border-bottom:0}
+.gh{font-weight:700;font-size:26px;color:var(--dr);margin-bottom:6px}
+.gh::before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--gold);margin-right:12px;vertical-align:middle}
+.body{line-height:32px}
+.n{font-weight:900;font-size:30px;color:#6E4210}
+.dead{color:var(--red);font-weight:700}
+.foot{margin:14px 50px 22px;display:flex;align-items:center;gap:18px;border:1.5px solid var(--gold);border-radius:6px;background:#fff;padding:10px 24px}
+.foot .ct{font-weight:900;font-size:28px;color:var(--dr)}
+.foot .eq{font-weight:900;font-size:34px;color:#3A2414}
+.foot .op{font-size:34px;color:var(--gold)}
+.foot .note{margin-left:auto;font-size:22px;color:#5E4028}
+</style></head><body>
+<div class="top"><h1 class="serif">【方案名称】一纸通</h1><span class="sub">【活动期间：YYYY/MM/DD — YYYY/MM/DD】</span></div>
+<div class="rule">【总规则一句话：例如「各方案二选一，不叠加；截止 <span class="dead">MM/DD</span>」】</div>
+<div class="grid">
+  <div class="lab serif">适用方案</div>
+  <div class="card"><div class="bar serif">方案一</div>
+    <div class="sec"><div class="gh serif">适用对象</div><div class="body">【客群 / 产品范围】</div></div>
+    <div class="sec"><div class="gh serif">可享政策</div><div class="body">【政策描述】最高 <em class="n">x%</em></div></div>
+    <div class="sec"><div class="gh serif">预算 / 额度</div><div class="body">【计算口径】× <em class="n">x%</em></div></div>
+  </div>
+  <div class="card"><div class="bar serif">方案二</div>
+    <div class="sec"><div class="gh serif">适用对象</div><div class="body">【客群 / 产品范围】</div></div>
+    <div class="sec"><div class="gh serif">可享政策</div><div class="body">【可选 x 档】</div></div>
+    <div class="sec"><div class="gh serif">注意事项</div><div class="body">【限制条件】</div></div>
+  </div>
+  <div class="card"><div class="bar serif">方案三</div>
+    <div class="sec"><div class="gh serif">适用对象</div><div class="body">【客群 / 产品范围】</div></div>
+    <div class="sec"><div class="gh serif">可享政策</div><div class="body">【政策描述】<em class="n">x%–x%</em></div></div>
+    <div class="sec"><div class="gh serif">截止</div><div class="body"><span class="dead">MM/DD</span> 前提交</div></div>
+  </div>
+  <div class="card"><div class="bar serif">方案四</div>
+    <div class="sec"><div class="gh serif">适用对象</div><div class="body">【客群 / 产品范围】</div></div>
+    <div class="sec"><div class="gh serif">系数 / 档位</div><div class="body">【档位 1】<em class="n">x</em> ·【档位 2】<em class="n">x</em></div></div>
+    <div class="sec"><div class="gh serif">备注</div><div class="body">【其他说明】</div></div>
+  </div>
+</div>
+<div class="foot"><span class="ct serif">计算公式</span><span class="eq serif">【指标甲】</span><span class="op">×</span><span class="eq serif">【系数】</span><span class="op">=</span><span class="eq serif">【结果】</span><span class="note">示例为占位，请按实际方案填写</span></div>
+</body></html>

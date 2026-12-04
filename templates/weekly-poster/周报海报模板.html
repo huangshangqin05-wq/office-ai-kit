@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>周报海报模板（1080×1920）</title>
+<!-- 使用方法：用记事本/VS Code 打开，把所有 x 和「区域A/B/C」换成你的数字和名称；进度条宽度改 style="width:xx%"。
+     浏览器打开后截图，或用浏览器「打印 → 另存为 PDF」。示例全部为占位，与任何公司无关。 -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Source Han Sans CN","Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#1F2329;background:#fff;width:1080px;height:1920px;padding:80px 72px;display:flex;flex-direction:column}
+.n{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.r{color:#C42727}.g{color:#00B050}.o{color:#ED7D31}.s{color:#646A73}
+.hd{border-bottom:4px solid #ED7D31;padding-bottom:28px}
+.hd h1{font-size:68px;font-weight:900}.hd p{font-size:30px;margin-top:10px}
+.hero{margin-top:48px;text-align:center}
+.lab{font-size:32px}.big{font-size:220px;line-height:1;color:#ED7D31;margin:10px 0}
+.big small{font-size:110px}
+.sub2{font-size:34px}.sub2 .n{font-size:44px}
+.bar{height:26px;background:#F3F5F6;border-radius:13px;overflow:hidden;margin-top:28px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#FE8637,#F05A23);border-radius:13px}
+.cards{display:flex;gap:24px;margin-top:44px}
+.c{flex:1;background:#F3F5F6;border-radius:16px;padding:26px}
+.c h3{font-size:30px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.c .p{font-size:64px;margin:8px 0}.c .v{font-size:24px}
+.c .bar{height:14px;margin-top:16px}
+.tag{font-size:20px;padding:2px 10px;border-radius:4px;font-weight:500}
+.tr{background:#FBE9E9;color:#C42727}.tg{background:#E6F6EC;color:#00B050}
+.sec{margin-top:52px}
+.sec h2{font-size:38px;font-weight:700;border-left:10px solid #ED7D31;padding-left:18px}
+.fd{display:flex;align-items:baseline;gap:24px;margin-top:20px}
+.fd .big2{font-size:96px;color:#ED7D31}
+.row{display:flex;align-items:center;gap:20px;font-size:28px;margin-top:16px}
+.row .nm{width:120px}.row .bar{flex:1;margin:0;height:18px}.row .val{width:260px;text-align:right}
+.cc{margin-top:auto;background:#FFF4EC;border-left:10px solid #ED7D31;border-radius:12px;padding:30px 34px;font-size:32px;line-height:1.6}
+.cc b{color:#ED7D31}
+.ft{font-size:20px;margin-top:20px}
+</style></head><body>
+<div class="hd"><h1>本周销售与核心指标进度</h1><p class="s">本周（周一至周五 · MM-DD～MM-DD）· 示例数据</p></div>
+<div class="hero"><div class="lab s">销售周达成率</div>
+<div class="big n">x<small>%</small></div>
+<div class="sub2">实际 <span class="n">x</span> 万 / 周目标 <span class="n s">x</span> 万</div>
+<div class="sub2 s" style="font-size:26px;margin-top:8px">日均 <span class="n" style="font-size:30px">x</span> 万 · 日目标 <span class="n" style="font-size:30px">x</span> 万</div>
+<div class="bar"><i style="width:50%"></i></div></div>
+<div class="cards">
+<div class="c"><h3>区域A<span class="tag tr">落后</span></h3><div class="p n r">x%</div><div class="v s"><span class="n">x</span> 万</div><div class="bar"><i style="width:40%"></i></div></div>
+<div class="c"><h3>区域B<span class="tag tr">落后</span></h3><div class="p n r">x%</div><div class="v s"><span class="n">x</span> 万</div><div class="bar"><i style="width:45%"></i></div></div>
+<div class="c"><h3>区域C<span class="tag tg">最高</span></h3><div class="p n g">x%</div><div class="v s"><span class="n">x</span> 万</div><div class="bar"><i style="width:60%"></i></div></div>
+</div>
+<div class="sec"><h2>第二指标 · 月进度</h2>
+<div class="fd"><span class="n big2">x<span style="font-size:48px" class="s">/x件</span></span><span style="font-size:30px">时间进度对比 <span class="n g" style="font-size:52px">x%</span></span></div>
+<div class="s" style="font-size:24px">日目标 x 件 · 月目标 x 件</div>
+<div class="row"><span class="nm">区域A</span><div class="bar"><i style="width:40%"></i></div><span class="val"><span class="n">x</span>件 · <span class="n">x%</span></span></div>
+<div class="row"><span class="nm">区域B</span><div class="bar"><i style="width:55%"></i></div><span class="val"><span class="n">x</span>件 · <span class="n">x%</span></span></div>
+<div class="row"><span class="nm">区域C</span><div class="bar"><i style="width:70%"></i></div><span class="val"><span class="n">x</span>件 · <span class="n">x%</span></span></div>
+<div class="s" style="font-size:20px;margin-top:10px">条长按达成率显示，超过 100% 封顶</div>
+</div>
+<div class="cc"><b>结论：</b><span class="r">【一句话写差在哪】</span>，周达成率 x%；<span class="r">【最慢的区域及数字】</span>，【最快的区域及数字】；<span class="g">【做得好的地方】</span>。</div>
+<div class="ft s">单位：万元 / 件 · 数据截至 MM-DD · 来源：【填写】</div>
+</body></html>
