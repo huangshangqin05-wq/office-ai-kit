@@ -1,0 +1,19 @@
+{
+  "name": "a-stock-data",
+  "version": "upstream-main",
+  "owner": "simonlin1212",
+  "updated_at": "2026-10-24",
+  "status": "active",
+  "maturity_tier": "community",
+  "lifecycle_stage": "library",
+  "license": "Apache-2.0",
+  "upstream_inspiration": "https://github.com/simonlin1212/a-stock-data",
+  "target_platforms": ["claude", "generic", "agent-skills-compatible"],
+  "intent": {
+    "job_to_be_done": "用内嵌 HTTP 代码直接拉取 A 股全栈数据（东财板块/涨停池/资金流向、财联社电报、行情K线、研报、财务、公告等），无需 akshare。",
+    "target_users": ["需要实盘取数的 A 股研究/交易辅助 agent"],
+    "inputs": ["股票代码/板块名", "取数意图（涨停池/资金流/电报/行情等）"],
+    "outputs": ["可运行 Python 片段与结构化 DataFrame/JSON 数据"],
+    "exclusions": ["纯概念问答无需取数", "依赖 Vibe-Trading 等外部 runtime"]
+  }
+}
