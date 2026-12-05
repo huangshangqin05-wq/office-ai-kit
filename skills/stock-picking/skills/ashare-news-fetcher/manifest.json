@@ -1,0 +1,19 @@
+{
+  "name": "ashare-news-fetcher",
+  "version": "upstream-main",
+  "owner": "daymade",
+  "updated_at": "2026-10-24",
+  "status": "active",
+  "maturity_tier": "community",
+  "lifecycle_stage": "library",
+  "license": "MIT",
+  "upstream_inspiration": "https://github.com/daymade/claude-code-skills/tree/main/daymade-financial/ashare-news-fetcher",
+  "target_platforms": ["claude", "generic", "agent-skills-compatible"],
+  "intent": {
+    "job_to_be_done": "聚合抓取 A 股消息面：财联社、华尔街见闻、东财快讯、金十/新浪7x24、监管政策与股吧情绪，输出 JSON/Markdown。",
+    "target_users": ["需要消息面/政策/情绪情报的 A 股研究 agent"],
+    "inputs": ["可选股票代码", "来源组 cn/policy/guba", "关键词与条数限制"],
+    "outputs": ["结构化情报条目（JSON 或 Markdown）"],
+    "exclusions": ["付费墙内容", "交易所 L1/L2 行情", "合规投顾替代"]
+  }
+}
