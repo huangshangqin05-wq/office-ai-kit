@@ -1,0 +1,7 @@
+本页用到的第三方开源组件（均随本包放在 vendor/，不联网、不外链）：
+
+SheetJS Community Edition（xlsx）0.18.5，mini 精简版
+  文件：vendor/xlsx.mini.min.js
+  许可：Apache-2.0（全文见 vendor/xlsx-LICENSE.txt）
+  来源：npm 包 xlsx@0.18.5（dist/xlsx.mini.min.js），项目主页 https://sheetjs.com
+  用途：「下载模板」生成 .xlsx、「导入 Excel」读取 .xlsx。只在浏览器本地运行，文件不上传。

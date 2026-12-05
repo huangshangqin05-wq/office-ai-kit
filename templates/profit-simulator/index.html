@@ -1,0 +1,845 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>27 年单账户盈利测算器 · XX分公司（示例数据）</title><style id="legacy-style">
+:root{
+  --orange:#F26B21; --orange-d:#D95A14; --orange-l:#FFF1E8; --orange-m:#FBD9C3;
+  --bg:#F7F4F1; --card:#FFFFFF;
+  --tx:#1F2329; --tx2:#646A73; --tx3:#8F959E; --line:#DEE0E3; --fill:#F3F5F6;
+  --neg:#C42727; --pos:#00B050;
+  --num:"DIN","Bahnschrift","Roboto","Segoe UI","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --txt:"Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans CJK SC","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 var(--txt);-webkit-font-smoothing:antialiased}
+button{font:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.neg{color:var(--neg)} .pos{color:var(--pos)} .zero{color:var(--tx2)} .mute{color:var(--tx3)}
+#app{max-width:1280px;margin:0 auto;padding:0 24px 48px}
+
+.top{display:flex;align-items:center;gap:16px;padding:16px 0 8px}
+.top h1{margin:0;font-size:24px;line-height:1.3;font-weight:700}
+.top .sp{flex:1}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+.zoom button{border:0;background:#fff;width:32px;height:32px;font-size:18px;line-height:1;color:var(--tx);cursor:pointer;border-right:1px solid var(--line)}
+.zoom button.txt{width:auto;padding:0 8px;font-size:12px;border-right:0;border-left:1px solid var(--line);color:var(--orange-d);font-weight:700}
+.zoom button:hover{background:var(--orange-l)}
+.zoom .z{min-width:56px;text-align:center;font-size:12px;color:var(--tx2);font-family:var(--num);border-right:1px solid var(--line);line-height:32px}
+
+.switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding:8px 0}
+.sw{display:flex;align-items:center;gap:8px}
+.sw label{font-size:12px;color:var(--tx2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 24px;font-size:14px;color:var(--tx2);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--orange);color:#fff;font-weight:700}
+.seg button:not(.on):hover{background:var(--orange-l)}
+.seg.sm button{padding:4px 8px;font-size:12px;min-width:40px}
+.tiny{font-size:12px;color:var(--tx3)}
+.btn{border:1px solid var(--orange);background:#fff;color:var(--orange-d);padding:4px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--orange-l)}
+.btn.fill{background:var(--orange);color:#fff}.btn.fill:hover{background:var(--orange-d)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:4px;background:var(--orange-l);color:var(--orange-d);border:1px solid var(--orange-m);font-weight:700;white-space:nowrap}
+
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+.card{background:var(--card);border-radius:8px;padding:16px 24px;box-shadow:0 1px 2px rgba(0,0,0,.05);border-top:3px solid var(--line)}
+.card.hl{border-top-color:var(--orange)}
+.card .nm{font-size:14px;color:var(--tx2);font-weight:700}
+.card .v{font-size:48px;line-height:1.2;font-weight:700;margin-top:4px;white-space:nowrap}
+.card .v small{font-size:14px;font-weight:400;color:var(--tx2);margin-left:8px}
+.card .c{margin-top:8px;font-size:12px;color:var(--tx2);border-top:1px solid var(--fill);padding-top:8px}
+.totbar{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:12px;background:var(--card);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);border-left:3px solid var(--orange);font-size:13px;color:var(--tx2)}
+.totbar .tb{flex:1 1 33%;padding:10px 16px;min-width:340px}
+.totbar .tb.sc{flex:1 1 100%;border-top:1px solid var(--fill);border-left:none}
+.totbar .sci input{width:88px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:14px;text-align:right}
+.totbar .sci{margin:0 6px 0 4px;font-size:13px;color:var(--tx)}
+.totbar .klk{margin-left:12px;font-size:12px}
+.totbar .sc .tm{display:block;margin:3px 0 0;line-height:1.5}
+.totbar .tb+.tb{border-left:1px solid var(--fill)}
+.totbar .tn{font-weight:700;color:var(--tx);margin-right:8px}
+.totbar .tv{font-size:22px;font-weight:700;color:var(--tx);margin:0 4px 0 6px}
+.totbar .tu{font-size:12px;margin-right:12px}
+.totbar .tc{margin-right:10px;white-space:nowrap}
+.totbar .tm{display:block;font-size:12px;color:var(--tx3);margin-top:2px}
+.totbar .fl{animation:flashnum 1.3s ease-out;border-radius:4px}
+@keyframes flashnum{0%{background:#FFD9A8;box-shadow:0 0 0 4px #FFD9A8}100%{background:transparent;box-shadow:0 0 0 4px transparent}}
+.pshare{margin:4px 0 12px;background:#FBFAF8;border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px}
+.pshare .ph{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--tx2);margin:0 2px 6px}
+.pshare .ph b{color:var(--tx);font-size:13px;white-space:nowrap}
+.pshare .pg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pshare .pc{border:1px solid transparent;border-radius:6px;padding:5px 7px 4px;cursor:pointer;background:#fff;min-width:0;font-size:12px;line-height:1.35}
+.pshare .pc:hover{border-color:var(--orange-m)}
+.pshare .pc.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset;background:var(--orange-l)}
+.pshare .pn{display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap}
+.pshare .pn span:first-child{font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
+.pshare .pn i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.pshare .pd{font-weight:700;font-size:13px}
+.pshare .pdl{line-height:1.3}
+.pshare .pr{white-space:nowrap;color:var(--tx2);font-size:12px;margin-top:2px;border-top:1px dashed var(--line);padding-top:2px}
+.pshare .pr b{color:var(--tx)}
+.pshare .pv{white-space:nowrap;color:var(--tx2);font-size:12px}
+.pshare .pv b{color:var(--tx)}
+.pshare .pb{position:relative;height:12px;margin:3px 0 2px}
+.pshare .pb i{position:absolute;left:0;height:5px;border-radius:2px}
+.pshare .pb i.a{top:0;background:#C9C6C0}
+.pshare .pb i.b{top:6px}
+.pshare .pm{white-space:nowrap;color:var(--tx3);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.pshare .pf{margin:6px 2px 0;font-size:12px;color:var(--tx2)}
+.pshare .pf b{color:var(--tx)}
+.pshare .fl{animation:flashsm 1.3s ease-out;border-radius:3px}
+@keyframes flashsm{0%{background:#FFD9A8;box-shadow:0 0 0 2px #FFD9A8}100%{background:transparent;box-shadow:0 0 0 2px transparent}}
+.lock-note{margin:-2px 0 8px;line-height:1.6;color:var(--tx3)}
+.tnum small{display:block;font-size:11px;font-weight:400;color:var(--tx3)}
+.resnote{margin-top:8px;font-size:12px;color:var(--tx2)}
+
+.panel{background:var(--card);border-radius:8px;padding:16px 24px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.adj{margin-top:24px}
+.adj h2{margin:0 0 8px;font-size:18px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.adj h2 small{font-size:12px;font-weight:400;color:var(--tx3)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 16px;font-size:14px;color:var(--tx2);cursor:pointer}
+.tabs button.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:700}
+.tabs button:not(.on):hover{background:var(--orange-l)}
+.tabs button i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);margin-left:8px;vertical-align:middle}
+.tabs button.on i{background:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--tx2)}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--orange);width:16px;height:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--tx2);font-weight:700;border-bottom:2px solid var(--line)}
+td{font-size:14px;border-bottom:1px solid var(--fill)}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;background:var(--fill)}
+tr.chk2 td{font-size:12px;color:var(--tx2);border-bottom:0;padding-top:0}
+tr.grp td{background:var(--fill);font-weight:700}
+tr.ind td:first-child{padding-left:24px}
+input[type=text]{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px;text-align:right;width:72px;padding:4px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--tx)}
+input[type=text]:focus{outline:2px solid var(--orange-m);border-color:var(--orange)}
+input[type=text].est{background:#F1F5FA;border-color:#C5D3E6}
+input[type=text].chg{background:var(--orange-l);border-color:var(--orange)}
+input[type=text].bad{border-color:var(--neg);background:#FDECEC}
+input[type=text]::placeholder{color:var(--tx3);opacity:1}
+input[type=text].w56{width:64px}
+.nopx{}
+.kbox{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin-right:8px}
+.kbox input{width:140px;accent-color:var(--orange)}
+.kbox b{min-width:32px;color:var(--orange-d);font-size:14px}
+.rtag.est{background:#E8EFF8;color:#3B5B8C;border:1px solid #C5D3E6;border-radius:3px;padding:0 4px;cursor:help}
+.exq{display:inline-block;margin-left:8px;font-size:12px;font-weight:400;color:var(--tx3)}
+.kinfo{position:relative;display:inline-block}
+.kib{width:20px;height:20px;border-radius:50%;border:1px solid var(--orange);background:#fff;color:var(--orange-d);font-size:12px;line-height:1;padding:0;cursor:pointer;font-weight:700}
+.kib:hover,.kinfo.open .kib{background:var(--orange);color:#fff}
+.kpop{display:none;position:absolute;left:-8px;top:28px;z-index:20;width:440px;padding:12px 16px;background:#fff;border:1px solid var(--orange-m);border-top:3px solid var(--orange);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:12px;line-height:1.8;color:var(--tx);font-weight:400}
+.kpop ul{margin:4px 0 0;padding-left:20px}
+.kpop .kex{margin-top:4px;color:var(--orange-d)}
+.kinfo:hover .kpop,.kinfo.open .kpop,.kinfo:focus-within .kpop{display:block}
+.kline{margin:-4px 0 12px;font-size:12px;color:var(--tx2);line-height:1.8}
+.kline b{color:var(--orange-d)}
+.kpend{font-size:12px;color:var(--tx2);margin-left:4px;flex:1 1 360px;line-height:1.5}
+.btn:disabled,.btn.fill:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.fill.hot{box-shadow:0 0 0 3px var(--orange-m);animation:none}
+.vwrap{overflow-x:auto;padding:4px 0}
+.viz{display:block}
+.hlegend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin:0 0 8px;flex-wrap:wrap}
+.hbar{display:inline-block;width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgb(214,64,54),#F3F2EF 50%,rgb(34,150,84))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 12px;font-size:12px;color:var(--tx);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.chip:hover{background:var(--orange-l)}.chip.on{border-color:var(--orange);background:var(--orange-l);color:var(--orange-d);font-weight:700}
+.otbl{margin-top:16px}.otbl summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--tx)}.otbl summary:hover{color:var(--orange-d)}
+.otbl>div{margin-top:8px}
+.foot{margin:32px 0 16px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--tx3)}
+#io-msg.bad{color:var(--neg);font-weight:700}
+#io-msg.ok{color:var(--tx2)}
+#store-warn{color:var(--neg);font-weight:700}
+#io-err{display:none;margin:0 0 8px;padding:8px 16px;border-left:4px solid var(--neg);background:#FDF3F3;font-size:12px;line-height:1.8;color:var(--tx)}
+#io-err.show{display:block}
+input[type=text][readonly]{background:var(--fill);color:var(--tx2);cursor:not-allowed}
+input[type=text][readonly].chg{background:var(--orange-l);color:var(--tx)}
+.ctl{display:inline-flex;align-items:center;gap:4px}
+.ctl button{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:18px;line-height:1;color:var(--orange-d);cursor:pointer;font-weight:700}
+.ctl button:hover{background:var(--orange-l);border-color:var(--orange)}
+.ctl button:active{background:var(--orange-m)}
+.rtag{font-size:12px;color:var(--tx3);margin-left:4px}
+
+.folds{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.fbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 16px;font-size:14px;font-weight:700;color:var(--tx);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.fbtn:hover{background:var(--orange-l)}
+.fbtn[aria-expanded=true]{border-color:var(--orange);color:var(--orange-d);background:var(--orange-l)}
+.fbtn .ar{display:inline-block}
+.fbtn[aria-expanded=true] .ar{transform:rotate(90deg)}
+.fold{display:none;margin-top:16px}
+.fold.open{display:block}
+.fold h3{margin:0 0 8px;font-size:14px}
+.fold th,.fold td{font-size:12px;padding:4px 8px}
+.fold .gap{margin-top:16px}
+.note{font-size:12px;color:var(--tx2);line-height:1.8}
+.note ul{margin:0;padding-left:24px}
+/* 结构条 */
+.sb{margin:8px 0 16px}
+.sb .lb{font-size:12px;color:var(--tx2);margin-bottom:4px}
+.sbar{display:flex;height:32px;border-radius:4px;overflow:hidden;background:var(--fill)}
+.sbar i{display:block;height:100%;border-right:1px solid rgba(255,255,255,.7);overflow:hidden;font-style:normal;font-size:12px;color:#fff;line-height:32px;padding-left:4px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--tx2);margin-bottom:8px}
+.legend span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.scroll{max-height:360px;overflow:auto}
+.sel{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--tx);width:100%}
+.hf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hf .f{display:flex;flex-direction:column;gap:4px}
+.hf label{font-size:12px;color:var(--tx2)}
+.hres{margin-top:16px;padding:16px;border-radius:6px;background:var(--fill);border-left:4px solid var(--orange);font-size:14px}
+.hres.bad{border-left-color:var(--neg);background:#FDF3F3}
+.hres b.hl{color:var(--orange-d);font-size:18px}
+.hres .sm{font-size:12px;color:var(--tx2);margin-top:8px}
+@media (max-width:1100px){.res{grid-template-columns:1fr}.hf{grid-template-columns:1fr}}
+</style><style>
+#sc-migrate[hidden]{display:none!important}
+.scale26-control{display:block;margin-top:5px}.scale26-control .sci{margin:0 4px 0 0}.scale26-control .sci input{width:88px}.scale26-control .btn{font-size:12px;padding:4px 8px}.scale26-control .tm{display:block;margin:3px 0 0;line-height:1.4}
+
+/* Only new pp/heatmap presentation and narrow-screen overflow rules; original v7 style remains unchanged. */
+/* Compact heatmaps only: no document zoom and no changes to other controls/tables. */
+.h82-section{min-width:0;display:flow-root}.h82-section h3{font-size:14px;line-height:20px;margin:0 0 3px}.h82-section>.tiny{font-size:12px;line-height:16px;margin:0 0 4px}
+.h82-scroll{width:100%;min-width:0;max-width:100%;overflow:visible;margin:0 0 8px;padding:3px;border:1px solid #ECE9E4;border-radius:6px;background:#fff;box-sizing:border-box}
+.h84-grid{display:grid;grid-template-columns:minmax(70px,.7fr) repeat(var(--grade-columns),minmax(0,1fr)) minmax(110px,1fr);gap:3px;width:100%;min-width:0;align-items:stretch}
+.h84-row,.h84-head-row{display:contents}.h84-head{min-width:0;font-size:11px;line-height:18px;color:#666;font-weight:600;overflow-wrap:anywhere}.h84-grade-head{text-align:left}.h84-total-head{text-align:center}
+.h84-row-label{min-width:0;display:flex;align-items:center;justify-content:flex-end;padding:0 5px 0 0;font-size:12px;line-height:16px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.h82-card{display:grid;grid-template-rows:minmax(18px,auto) 15px 28px 18px;row-gap:0;min-width:0;min-height:83px;padding:2px 4px;border-radius:5px;box-sizing:border-box}
+.h84-text{display:block;min-width:0;text-align:center;color:inherit;font-family:inherit}.h82-name{font-size:12px;line-height:18px;font-weight:600;text-align:left;overflow-wrap:anywhere}.h83-metric-label{font-size:10px;line-height:15px;opacity:.9}.h82-main{font-size:clamp(18px,1.48vw,19px);line-height:28px;font-weight:700;white-space:nowrap}.h82-roa{font-size:12px;line-height:18px;font-weight:500;white-space:nowrap}
+/* V8.7 current27 values: five compact lines inside the existing 83px card. */
+.h82-card{grid-template-rows:16px 16px 12px 19px 16px}.h82-name{line-height:16px}.h87-current{font-size:12px;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.h83-metric-label{font-size:12px;line-height:12px}.h82-main{line-height:19px}.h82-roa{line-height:16px}
+.h82-empty{min-width:0;min-height:83px;border:1px dashed #ECE9E4;border-radius:5px;background:#FAF9F7;box-sizing:border-box}.h82-scroll:focus-visible{outline:2px solid #F26B21;outline-offset:2px}
+@media(max-width:700px){.h82-scroll{overflow-x:auto;overscroll-behavior-x:contain}.h84-grid{min-width:780px}}
+#rating-table{min-width:1170px}#rt.vwrap{max-width:100%}
+@media(max-width:850px){#app{padding-left:12px;padding-right:12px}.seg{flex-wrap:wrap}.seg button{padding:8px 12px}.res{grid-template-columns:1fr}.top{flex-wrap:wrap}.pshare .pg{grid-template-columns:repeat(2,minmax(0,1fr))}.totbar .tb{min-width:0}.kpop{width:min(440px,80vw)}.hf{grid-template-columns:1fr}}
+</style></head><body>
+<div id="app">
+  <div class="top">
+    <h1>27 年单账户盈利测算器 · XX分公司 <span class="tag">示例数据</span></h1>
+    <div class="sp"></div>
+    <div class="zoom" aria-label="页面缩放"><button id="z-out" title="缩小">－</button><span class="z num" id="z-val">100%</span><button id="z-in" title="放大">＋</button><button id="z-reset" class="txt" title="复位 100%">复位</button></div>
+  </div>
+
+  <div class="switch">
+    <div class="sw"><label>范围</label><div class="seg" id="seg-scope"><button data-v="ALL" class="on">XX分公司</button><button data-v="RA">A区</button><button data-v="RB">B区</button></div></div>
+    <span class="tiny">仅分评级 · 保留产品合计/总计 · 单位：百万元</span>
+  </div>
+  <div class="switch" style="padding-top:0">
+    <span class="kbox" title="盈利档：ROA 每高 1pp，规模加 k%；亏损档：每低 1pp，规模减 k×β%（β 取到总规模不变）；单档最多 ±30.0%。拖动滑块，没手动改过的 27 年格子立刻按新的 k 重算；手动改过的格子（淡橙色）保留。"><label for="k-r">调整力度 k</label><input type="range" id="k-r" min="0" max="3.4" step="0.05" value="3"><b class="num" id="k-v">3.00</b><span class="kinfo" id="kinfo"><button type="button" class="kib" id="kib" aria-label="调整力度 k 怎么用" aria-expanded="false">ⓘ</button><div class="kpop" role="tooltip"><b>调整力度 k 怎么用</b><ul><li><b>不是每个产品同比例增加。</b>每一档 27 年的变化率，约等于 k × 这一档的 ROA。</li><li>ROA 为正的档<b>加量</b>，ROA 越高加得越多；ROA 为负的档<b>减量</b>，亏得越多减得越多。</li><li>减量会按同一个比例缩放，正好抵掉加出来的规模，所以<b>总规模不变</b>（各自平衡）。</li><li>每档最多变动 ±30.0%；ROA 为 0 的档不变；k=0 为当前26结构。应用目标按当前27年结构同比缩放；改明细后总规模跟着变。</li><li><b>拖滑块，27 年立刻跟着变</b>：没手动改过的格子马上按新的 k 重算；你手动改过的格子（淡橙色）保留不动。</li><li><b>「清除手动修改」按钮</b>：点它，手动改过的格子也按当前 k 重算、手动修改清掉（点之前会先问你）。没有手动修改时按钮是灰的。手动改分产品或分评级后，上方27年总规模同步变化；不会把差额补到其他自动档或集中到单一产品。</li><li class="kex" id="k-ex"></li></ul></div></span></span>
+    <button class="btn fill" id="btn-reset27" title="暂无手动修改">清除手动修改</button><span class="kpend" id="k-pend">拖 k：自动重算未手动改过的格子。手动改规模：该格保留、合计和利润实时计算。点清除手动修改：全部按 k 重算、清掉手动修改。</span>
+  </div>
+  <div class="switch" style="padding-top:0">
+    <button class="btn" id="btn-reset" title="26 年销售、ROA、27 年全部回到默认数据（示例数据），并清掉本机保存">恢复默认数据</button>
+    <button class="btn" id="btn-exp">导出数据</button>
+    <button class="btn" id="btn-xl-out" title="导出本版全部范围的当前数据、评级明细、占比与目标，数字与页面一致">导出 Excel</button>
+    <label class="btn" for="f-imp" style="display:inline-block">导入数据</label><input type="file" id="f-imp" accept=".json,application/json" hidden>
+    <button class="btn" id="btn-tpl" title="下载本版填写模板，保留所有评级行及目标行">下载模板</button>
+    <label class="btn" for="f-xl" style="display:inline-block" title="导入按模板填好的 Excel；有错的行会列出，不覆盖">导入 Excel</label><input type="file" id="f-xl" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <span class="tiny" id="io-msg"></span><span class="tiny" id="store-warn"></span>
+  </div>
+  <div class="kline" id="k-line"></div>
+  <div id="io-err"></div>
+
+  <div class="res" id="res"></div>
+  <div class="totbar" id="totbar"><div id="totdyn" style="display:contents"></div>
+    <div class="tb sc" id="scalebox">
+      <span class="tn">放大 27 年总规模</span>
+      <label class="sci">目标 <input type="text" id="sc-t" inputmode="decimal" placeholder="未填" autocomplete="off" title="单位：百万。35 亿 = 3500；也可以直接写「35亿」「3500万」"> 百万</label>
+      <button class="btn fill" id="sc-go" title="按当前27年结构同比缩放到目标，产品占比保持；之后改明细会同步总规模">应用目标（按当前27年结构缩放）</button><button class="btn" id="sc-migrate" hidden>解锁旧版手动并联动</button>
+      <label class="chk klk"><input type="checkbox" id="klock" checked><span>无有效目标时拖k保持总量</span></label>
+      <span class="tm" id="sc-hint"></span>
+      <span class="tm" id="sc-note"></span>
+    </div>
+  </div>
+  <div class="resnote" id="resnote"></div>
+
+  <div class="panel adj">
+    <h2><span id="adj-t">调节</span><small id="adj-s"></small></h2>
+    <div class="pshare" id="pshare" style="display:none"></div>
+    <div class="tabs" id="tabs" style="display:none"></div>
+    <div class="tools">
+      <span>每次点击</span>
+      <div class="seg sm" id="seg-step"><button data-v="1">1</button><button data-v="5">5</button><button data-v="10" class="on">10</button><button data-v="50">50</button></div>
+      <span>百万</span>
+      <label class="chk"><input type="checkbox" id="lock"><span id="lock-t">锁定总规模</span></label>
+    </div>
+    <div class="tiny lock-note" id="lock-note"></div>
+    <div id="rt" class="vwrap"></div>
+    <div class="tiny" id="adj-note" style="margin-top:8px;line-height:1.8"></div>
+  </div>
+
+  <div class="folds">
+    <button class="fbtn" data-f="f-struct" aria-expanded="false"><span class="ar">▸</span>结构对比</button>
+    <button class="fbtn" data-f="f-detail" aria-expanded="false"><span class="ar">▸</span>明细</button>
+    <button class="fbtn" data-f="f-help" aria-expanded="false"><span class="ar">▸</span>盈亏平衡助手</button>
+    <button class="fbtn" data-f="f-recon" aria-expanded="false"><span class="ar">▸</span>对账与口径</button>
+  </div>
+  <div class="fold panel" id="f-struct"></div>
+  <div class="fold panel" id="f-detail"></div>
+  <div class="fold panel" id="f-help">
+    <div class="tiny" style="margin-bottom:8px">不含产品G；按评级在原有规模内转移，固定总规模及各范围规模。解算后点“应用到上方”生效，不补未提供销售。</div>
+    <div class="hf">
+      <div class="f"><label>目标整体 ROA（%）</label><input type="text" id="h-t" value="0.0" style="width:100%;text-align:left"></div>
+      <div class="f"><label>压缩</label><select class="sel" id="h-a"></select></div>
+      <div class="f"><label>放大</label><select class="sel" id="h-b"></select></div>
+    </div>
+    <div class="hres" id="h-res"></div>
+    <div style="margin-top:16px"><button class="btn fill" id="h-apply" disabled>应用到上方</button></div>
+  </div>
+  <div class="fold panel" id="f-recon"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="vendor/xlsx.mini.min.js"></script><script>const CONFIG={"mode": "province", "filename": "profit-simulator-sample", "title": "XX分公司"};const MODEL={"version":"sample-v1","products":[{"id":"prodA","name":"产品A"},{"id":"prodB","name":"产品B"},{"id":"prodC","name":"产品C"},{"id":"prodD","name":"产品D"},{"id":"prodE","name":"产品E"},{"id":"prodF","name":"产品F"},{"id":"prodG","name":"产品G（其他类）"}],"centers":[],"records":[],"province":[{"id":"RA|prodA|未评级","entity":"RA","parent":"RA","pid":"prodA","grade":"未评级","s26":83.35,"r26":0.0511,"r27":0.0511,"source":"示例数据","missing":false},{"id":"RA|prodA|A1","entity":"RA","parent":"RA","pid":"prodA","grade":"A1","s26":57.77,"r26":0.0373,"r27":0.0373,"source":"示例数据","missing":false},{"id":"RA|prodA|A2","entity":"RA","parent":"RA","pid":"prodA","grade":"A2","s26":121.2,"r26":0.0172,"r27":0.0172,"source":"示例数据","missing":false},{"id":"RA|prodA|A3","entity":"RA","parent":"RA","pid":"prodA","grade":"A3","s26":98.03,"r26":0.0051,"r27":0.0051,"source":"示例数据","missing":false},{"id":"RA|prodA|A4","entity":"RA","parent":"RA","pid":"prodA","grade":"A4","s26":99.62,"r26":-0.0139,"r27":-0.0139,"source":"示例数据","missing":false},{"id":"RA|prodA|A5","entity":"RA","parent":"RA","pid":"prodA","grade":"A5","s26":121.72,"r26":-0.0267,"r27":-0.0267,"source":"示例数据","missing":false},{"id":"RA|prodB|B1","entity":"RA","parent":"RA","pid":"prodB","grade":"B1","s26":76.6,"r26":0.0445,"r27":0.0445,"source":"示例数据","missing":false},{"id":"RA|prodB|B2","entity":"RA","parent":"RA","pid":"prodB","grade":"B2","s26":20.62,"r26":0.0302,"r27":0.0302,"source":"示例数据","missing":false},{"id":"RA|prodB|B3","entity":"RA","parent":"RA","pid":"prodB","grade":"B3","s26":61.69,"r26":0.0156,"r27":0.0156,"source":"示例数据","missing":false},{"id":"RA|prodB|B4","entity":"RA","parent":"RA","pid":"prodB","grade":"B4","s26":69.83,"r26":-0.0028,"r27":-0.0028,"source":"示例数据","missing":false},{"id":"RA|prodB|B5","entity":"RA","parent":"RA","pid":"prodB","grade":"B5","s26":39.11,"r26":-0.0244,"r27":-0.0244,"source":"示例数据","missing":false},{"id":"RA|prodB|B未分档","entity":"RA","parent":"RA","pid":"prodB","grade":"B未分档","s26":26.94,"r26":-0.037,"r27":-0.037,"source":"示例数据","missing":false},{"id":"RA|prodC|C1","entity":"RA","parent":"RA","pid":"prodC","grade":"C1","s26":120.46,"r26":0.0215,"r27":0.0215,"source":"示例数据","missing":false},{"id":"RA|prodC|C2","entity":"RA","parent":"RA","pid":"prodC","grade":"C2","s26":141.59,"r26":-0.0112,"r27":-0.0112,"source":"示例数据","missing":false},{"id":"RA|prodC|C3","entity":"RA","parent":"RA","pid":"prodC","grade":"C3","s26":135.86,"r26":-0.0405,"r27":-0.0405,"source":"示例数据","missing":false},{"id":"RA|prodC|C4","entity":"RA","parent":"RA","pid":"prodC","grade":"C4","s26":96.29,"r26":-0.0655,"r27":-0.0655,"source":"示例数据","missing":false},{"id":"RA|prodD|未评级","entity":"RA","parent":"RA","pid":"prodD","grade":"未评级","s26":40.48,"r26":0.0282,"r27":0.0282,"source":"示例数据","missing":false},{"id":"RA|prodD|D1","entity":"RA","parent":"RA","pid":"prodD","grade":"D1","s26":74.05,"r26":0.0095,"r27":0.0095,"source":"示例数据","missing":false},{"id":"RA|prodD|D2","entity":"RA","parent":"RA","pid":"prodD","grade":"D2","s26":98.13,"r26":-0.0055,"r27":-0.0055,"source":"示例数据","missing":false},{"id":"RA|prodD|D3","entity":"RA","parent":"RA","pid":"prodD","grade":"D3","s26":131.05,"r26":-0.0207,"r27":-0.0207,"source":"示例数据","missing":false},{"id":"RA|prodD|D4","entity":"RA","parent":"RA","pid":"prodD","grade":"D4","s26":42.89,"r26":-0.0278,"r27":-0.0278,"source":"示例数据","missing":false},{"id":"RA|prodD|D5","entity":"RA","parent":"RA","pid":"prodD","grade":"D5","s26":134.47,"r26":-0.0432,"r27":-0.0432,"source":"示例数据","missing":false},{"id":"RA|prodD|D6","entity":"RA","parent":"RA","pid":"prodD","grade":"D6","s26":110.64,"r26":-0.0581,"r27":-0.0581,"source":"示例数据","missing":false},{"id":"RA|prodE|未评级","entity":"RA","parent":"RA","pid":"prodE","grade":"未评级","s26":140.67,"r26":0.0652,"r27":0.0652,"source":"示例数据","missing":false},{"id":"RA|prodE|E1","entity":"RA","parent":"RA","pid":"prodE","grade":"E1","s26":145.62,"r26":0.0538,"r27":0.0538,"source":"示例数据","missing":false},{"id":"RA|prodE|E2","entity":"RA","parent":"RA","pid":"prodE","grade":"E2","s26":79.12,"r26":0.0342,"r27":0.0342,"source":"示例数据","missing":false},{"id":"RA|prodE|E3","entity":"RA","parent":"RA","pid":"prodE","grade":"E3","s26":24.94,"r26":0.0238,"r27":0.0238,"source":"示例数据","missing":false},{"id":"RA|prodE|E4","entity":"RA","parent":"RA","pid":"prodE","grade":"E4","s26":125.72,"r26":0.0097,"r27":0.0097,"source":"示例数据","missing":false},{"id":"RA|prodE|E5","entity":"RA","parent":"RA","pid":"prodE","grade":"E5","s26":103.08,"r26":-0.0021,"r27":-0.0021,"source":"示例数据","missing":false},{"id":"RA|prodE|E6","entity":"RA","parent":"RA","pid":"prodE","grade":"E6","s26":33.27,"r26":-0.0202,"r27":-0.0202,"source":"示例数据","missing":false},{"id":"RA|prodF|类型1","entity":"RA","parent":"RA","pid":"prodF","grade":"类型1","s26":151.14,"r26":0.0237,"r27":0.0237,"source":"示例数据","missing":false},{"id":"RA|prodF|类型2","entity":"RA","parent":"RA","pid":"prodF","grade":"类型2","s26":69.81,"r26":-0.0575,"r27":-0.0575,"source":"示例数据","missing":false},{"id":"RA|prodG|未评级","entity":"RA","parent":"RA","pid":"prodG","grade":"未评级","s26":100.67,"r26":0.0,"r27":0.0,"source":"示例数据","missing":false},{"id":"RB|prodA|未评级","entity":"RB","parent":"RB","pid":"prodA","grade":"未评级","s26":99.63,"r26":0.0511,"r27":0.0511,"source":"示例数据","missing":false},{"id":"RB|prodA|A1","entity":"RB","parent":"RB","pid":"prodA","grade":"A1","s26":83.29,"r26":0.0373,"r27":0.0373,"source":"示例数据","missing":false},{"id":"RB|prodA|A2","entity":"RB","parent":"RB","pid":"prodA","grade":"A2","s26":39.41,"r26":0.0172,"r27":0.0172,"source":"示例数据","missing":false},{"id":"RB|prodA|A3","entity":"RB","parent":"RB","pid":"prodA","grade":"A3","s26":43.65,"r26":0.0051,"r27":0.0051,"source":"示例数据","missing":false},{"id":"RB|prodA|A4","entity":"RB","parent":"RB","pid":"prodA","grade":"A4","s26":17.47,"r26":-0.0139,"r27":-0.0139,"source":"示例数据","missing":false},{"id":"RB|prodA|A5","entity":"RB","parent":"RB","pid":"prodA","grade":"A5","s26":82.1,"r26":-0.0267,"r27":-0.0267,"source":"示例数据","missing":false},{"id":"RB|prodB|B1","entity":"RB","parent":"RB","pid":"prodB","grade":"B1","s26":65.18,"r26":0.0445,"r27":0.0445,"source":"示例数据","missing":false},{"id":"RB|prodB|B2","entity":"RB","parent":"RB","pid":"prodB","grade":"B2","s26":17.99,"r26":0.0302,"r27":0.0302,"source":"示例数据","missing":false},{"id":"RB|prodB|B3","entity":"RB","parent":"RB","pid":"prodB","grade":"B3","s26":100.41,"r26":0.0156,"r27":0.0156,"source":"示例数据","missing":false},{"id":"RB|prodB|B4","entity":"RB","parent":"RB","pid":"prodB","grade":"B4","s26":77.97,"r26":-0.0028,"r27":-0.0028,"source":"示例数据","missing":false},{"id":"RB|prodB|B5","entity":"RB","parent":"RB","pid":"prodB","grade":"B5","s26":66.16,"r26":-0.0244,"r27":-0.0244,"source":"示例数据","missing":false},{"id":"RB|prodB|B未分档","entity":"RB","parent":"RB","pid":"prodB","grade":"B未分档","s26":26.27,"r26":-0.037,"r27":-0.037,"source":"示例数据","missing":false},{"id":"RB|prodC|C1","entity":"RB","parent":"RB","pid":"prodC","grade":"C1","s26":26.43,"r26":0.0215,"r27":0.0215,"source":"示例数据","missing":false},{"id":"RB|prodC|C2","entity":"RB","parent":"RB","pid":"prodC","grade":"C2","s26":52.78,"r26":-0.0112,"r27":-0.0112,"source":"示例数据","missing":false},{"id":"RB|prodC|C3","entity":"RB","parent":"RB","pid":"prodC","grade":"C3","s26":87.04,"r26":-0.0405,"r27":-0.0405,"source":"示例数据","missing":false},{"id":"RB|prodC|C4","entity":"RB","parent":"RB","pid":"prodC","grade":"C4","s26":90.21,"r26":-0.0655,"r27":-0.0655,"source":"示例数据","missing":false},{"id":"RB|prodD|未评级","entity":"RB","parent":"RB","pid":"prodD","grade":"未评级","s26":34.93,"r26":0.0282,"r27":0.0282,"source":"示例数据","missing":false},{"id":"RB|prodD|D1","entity":"RB","parent":"RB","pid":"prodD","grade":"D1","s26":88.2,"r26":0.0095,"r27":0.0095,"source":"示例数据","missing":false},{"id":"RB|prodD|D2","entity":"RB","parent":"RB","pid":"prodD","grade":"D2","s26":66.45,"r26":-0.0055,"r27":-0.0055,"source":"示例数据","missing":false},{"id":"RB|prodD|D3","entity":"RB","parent":"RB","pid":"prodD","grade":"D3","s26":8.95,"r26":-0.0207,"r27":-0.0207,"source":"示例数据","missing":false},{"id":"RB|prodD|D4","entity":"RB","parent":"RB","pid":"prodD","grade":"D4","s26":75.38,"r26":-0.0278,"r27":-0.0278,"source":"示例数据","missing":false},{"id":"RB|prodD|D5","entity":"RB","parent":"RB","pid":"prodD","grade":"D5","s26":118.04,"r26":-0.0432,"r27":-0.0432,"source":"示例数据","missing":false},{"id":"RB|prodD|D6","entity":"RB","parent":"RB","pid":"prodD","grade":"D6","s26":32.36,"r26":-0.0581,"r27":-0.0581,"source":"示例数据","missing":false},{"id":"RB|prodE|未评级","entity":"RB","parent":"RB","pid":"prodE","grade":"未评级","s26":60.3,"r26":0.0652,"r27":0.0652,"source":"示例数据","missing":false},{"id":"RB|prodE|E1","entity":"RB","parent":"RB","pid":"prodE","grade":"E1","s26":111.89,"r26":0.0538,"r27":0.0538,"source":"示例数据","missing":false},{"id":"RB|prodE|E2","entity":"RB","parent":"RB","pid":"prodE","grade":"E2","s26":26.0,"r26":0.0342,"r27":0.0342,"source":"示例数据","missing":false},{"id":"RB|prodE|E3","entity":"RB","parent":"RB","pid":"prodE","grade":"E3","s26":100.54,"r26":0.0238,"r27":0.0238,"source":"示例数据","missing":false},{"id":"RB|prodE|E4","entity":"RB","parent":"RB","pid":"prodE","grade":"E4","s26":50.41,"r26":0.0097,"r27":0.0097,"source":"示例数据","missing":false},{"id":"RB|prodE|E5","entity":"RB","parent":"RB","pid":"prodE","grade":"E5","s26":41.79,"r26":-0.0021,"r27":-0.0021,"source":"示例数据","missing":false},{"id":"RB|prodE|E6","entity":"RB","parent":"RB","pid":"prodE","grade":"E6","s26":93.17,"r26":-0.0202,"r27":-0.0202,"source":"示例数据","missing":false},{"id":"RB|prodF|类型1","entity":"RB","parent":"RB","pid":"prodF","grade":"类型1","s26":85.69,"r26":0.0237,"r27":0.0237,"source":"示例数据","missing":false},{"id":"RB|prodF|类型2","entity":"RB","parent":"RB","pid":"prodF","grade":"类型2","s26":105.14,"r26":-0.0575,"r27":-0.0575,"source":"示例数据","missing":false},{"id":"RB|prodG|未评级","entity":"RB","parent":"RB","pid":"prodG","grade":"未评级","s26":81.22,"r26":0.0,"r27":0.0,"source":"示例数据","missing":false}],"recon":{"RA":-0.004,"RB":0.002},"baselineCat":{"RA":{"s":1000.0,"p":1.0},"RB":{"s":800.0,"p":0.8}},"audit":[],"raw":{},"differences":[],"mapping":[],"period":"示例基期（示例数据）","source":"示例数据","warnings":[]};</script><script>/* Offline calculation model. No network, no generated sales, no forced center ROA calibration. */
+'use strict';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const num=x=>typeof x==='number'&&Number.isFinite(x);
+const sum=xs=>xs.reduce((a,b)=>a+(num(b)?b:0),0);
+const known=xs=>xs.some(num)?sum(xs):null;
+const div=(a,b)=>num(a)&&num(b)&&b>1e-12?a/b:null;
+const change=(a,b)=>num(a)&&num(b)&&b>1e-12?a/b-1:null;
+const difference=(a,b)=>num(a)&&num(b)?a-b:null;
+const fmt=x=>num(x)?x.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}):'未提供';
+const pct=x=>num(x)?(x*100).toFixed(2)+'%':'—';
+const pp=x=>num(x)?(x>1e-10?'+':'')+(Math.abs(x)<1e-10?0:x*100).toFixed(2)+' pp':'—';
+const signed=x=>num(x)?(x>0?'+':'')+pct(x):'—';
+function ratios(rows,k){
+ const out={};rows.forEach(r=>out[r.id]=1);
+ const pos=rows.filter(r=>num(r.s26)&&r.s26>0&&r.r26>0),neg=rows.filter(r=>num(r.s26)&&r.s26>0&&r.r26<0);
+ const add=sum(pos.map(r=>r.s26*Math.min(.3,k*r.r26)));
+ if(add<1e-12)return out;
+ const cut=b=>sum(neg.map(r=>r.s26*Math.min(.3,k*b*-r.r26)));
+ let lo=0,hi=1;while(cut(hi)<add&&hi<1e6)hi*=2;
+ for(let i=0;i<200;i++){const m=(lo+hi)/2;if(cut(m)<add)lo=m;else hi=m}
+ const beta=(lo+hi)/2;
+ pos.forEach(r=>out[r.id]=1+Math.min(.3,k*r.r26));neg.forEach(r=>out[r.id]=1-Math.min(.3,k*beta*-r.r26));
+ return out;
+}
+// Immutable 1–11 month reference; never obtain an anchor from imported/current sales.
+function originalRows(mode){return mode==='province'?MODEL.province:MODEL.records.filter(r=>mode==='chengdu'?r.parent==='RA':r.parent==='RB')}
+function anchorSnapshot(mode){return {policy:'v8.5-fixed-reference',period:'26年1—11月原基期',recon:clone(MODEL.recon),records:originalRows(mode).map(r=>({id:r.id,s26:r.s26,r26:r.r26}))}}
+function reference26(st,entities,pid=null,grade=null){
+ const rows=originalRows(st.mode).filter(r=>entities.includes(r.entity)&&(!pid||r.pid===pid)&&(!grade||r.grade===grade)),s=known(rows.map(r=>r.s26)),raw=sum(rows.map(r=>num(r.s26)&&num(r.r26)?r.s26*r.r26:0)),adj=sum(rows.map(r=>num(r.s26)?r.s26*MODEL.recon[r.parent]:0));
+ // A supplied zero has a known row rate; missing-only aggregates have no invented product anchor.
+ const supplied=rows.filter(r=>num(r.s26)),same=supplied.length&&supplied.every(r=>r.r26===supplied[0].r26),sameRecon=supplied.length&&supplied.every(r=>r.parent===supplied[0].parent);
+ const r=div(raw,s)??(same?supplied[0].r26:null),net=div(raw+adj,s)??(num(r)&&sameRecon?r+MODEL.recon[supplied[0].parent]:null);
+ return {s,raw,adj,r,net};
+}
+// The immutable Jan–Oct source is independent of adjusted annual sales.
+function periodTolerance26(a,b){return Number.EPSILON*32*Math.max(1,Math.abs(a||0),Math.abs(b||0))}
+function syncPeriods26(st,rebuild=false){
+ const by=Object.fromEntries(originalRows(st.mode).map(r=>[r.id,r]));
+ for(const r of st.records){const base=by[r.id]?.s26;if(base===undefined)throw Error('未知26原始行：'+r.id);
+  if(base===null){if(rebuild&&r.s26!==null)throw Error('原1—11月未提供，不能反推或补0拆分全年：'+r.id);r.s26=null;r.s26JanOct=null;r.s26NovDec=null;continue;}
+  if(rebuild){
+   if(!num(r.s26))throw Error('已有1—11月实绩，全年不能留空；11—12月未新增请填0：'+r.id);
+   const tol=periodTolerance26(base,r.s26),delta=r.s26-base;if(delta < -tol)throw Error('26全年低于原1—11月，11—12月不能为负：'+r.id);
+   if(delta<0)r.s26=base;
+   const tail=r.s26-base;
+   if(!num(tail)||tail<0||Math.abs((base+tail)-r.s26)>tol)throw Error('26年两段销售与全年不一致，或11—12月无效：'+r.id);
+   r.s26JanOct=base;r.s26NovDec=tail;continue;
+  }
+  let tail;
+  if(r.s26NovDec!==undefined){
+   if(r.s26NovDec!==null&&(!num(r.s26NovDec)||r.s26NovDec<0))throw Error('26年两段销售与全年不一致，或11—12月无效：'+r.id);
+   tail=num(r.s26NovDec)?r.s26NovDec:0;r.s26=base+tail;
+  }else{
+   if(!num(r.s26))throw Error('已有1—11月实绩，全年不能留空；11—12月未新增请填0：'+r.id);
+   const tol=periodTolerance26(base,r.s26);
+   if(r.s26<base-tol){r.s26=base;tail=0;}else{if(r.s26<base)r.s26=base;tail=r.s26-base;}
+  }
+  r.s26JanOct=base;r.s26NovDec=tail;
+ }
+ return st;
+}
+function displayRoa27(st,entities=st.selected,pid=null,grade=null){return total(st,entities,pid,grade).displayR27}
+function makeState(mode){
+ const records=clone(mode==='province'?MODEL.province:MODEL.records.filter(r=>mode==='chengdu'?r.parent==='RA':r.parent==='RB'));
+ const state={scenarioSchema:'v8.8',targetGroups27:[],anchors26:anchorSnapshot(mode),targets26:Object.fromEntries(MODEL.centers.map(c=>[c.id,null])),version:MODEL.version,mode,k:3,selected:[...new Set(records.map(r=>r.entity))],records,targets:Object.fromEntries(MODEL.centers.map(c=>[c.id,null])),multipliers:{},keep:true};
+ records.forEach(r=>{r.manual=false;r.manualOrigin=null;r.s27=null});syncPeriods26(state,true); recalc(state,false);return state;
+}
+function recalcBase(st,preserve=st.keep){
+ const original=st.mode==='province'?MODEL.province:MODEL.records;
+ for(const entity of [...new Set(st.records.map(r=>r.entity))]){
+  const rows=st.records.filter(r=>r.entity===entity),orig=original.filter(r=>r.entity===entity),rr=ratios(orig,st.k);
+  const before=known(rows.map(r=>r.s27)),auto=rows.filter(r=>!r.manual),fixed=sum(rows.filter(r=>r.manual).map(r=>r.s27));
+  const raw=sum(auto.map(r=>num(r.s26)?r.s26*(rr[r.id]??1):null));
+  let mult=st.multipliers[entity]??1;
+  if(preserve&&num(before)&&raw>1e-12)mult=Math.max(0,(before-fixed)/raw);
+  st.multipliers[entity]=mult;
+  auto.forEach(r=>r.s27=num(r.s26)?r.s26*(rr[r.id]??1)*mult:null);
+ }
+}
+function total(st,entities=st.selected,pid=null,grade=null){
+ const rows=st.records.filter(r=>entities.includes(r.entity)&&(!pid||r.pid===pid)&&(!grade||r.grade===grade));
+ const out={rows};
+ for(const year of ['26','27']){
+  out['s'+year]=known(rows.map(r=>r['s'+year]));
+  out['raw'+year]=sum(rows.map(r=>num(r['s'+year])&&num(r['r'+year])?r['s'+year]*r['r'+year]:0));
+  out['adj'+year]=sum(rows.map(r=>num(r['s'+year])?r['s'+year]*MODEL.recon[r.parent]:0));
+  out['p'+year]=out['raw'+year]+out['adj'+year];
+  out['r'+year]=div(out['raw'+year],out['s'+year]);
+  out['net'+year]=div(out['p'+year],out['s'+year]);
+ }
+ // Keep current row economics visible, but fix 26 reference ROAs at the immutable baseline.
+ const anchor=reference26(st,entities,pid,grade);
+ out.baseAdj26=out.adj26;out.structureR26=out.r26;out.structureNet26=out.net26;
+ out.r26=anchor.r;out.net26=anchor.net;out.anchorAvailable26=num(anchor.net);
+ if(num(anchor.net)&&num(out.s26))out.p26=anchor.net*out.s26;
+ out.fixedAdj26=out.p26-out.raw26-out.baseAdj26;out.adj26=out.baseAdj26+out.fixedAdj26;
+ out.s26JanOct=known(rows.map(r=>r.s26JanOct));out.s26NovDec=known(rows.map(r=>r.s26NovDec));
+ // Presentation-only fallback: actual r27/net27 and all profits/weights remain untouched.
+ const sameGrade=!!grade&&rows.length&&rows.every(r=>num(r.r26)&&r.r26===rows[0].r26),zeroRef=num(out.r26)?out.r26:sameGrade?rows[0].r26:null;
+ out.displayR27=out.s27===0?zeroRef:out.r27;out.displayNet27=out.s27===0?out.net26:out.net27;
+ out.incomplete=rows.some(r=>r.missing&&r.s26===null);
+ out.pending=rows.some(r=>num(r.s27)&&!num(r.r27));
+ return out;
+}
+function metric(st,entities,pid,grade=null){
+ const row=total(st,entities,pid,grade),prod=total(st,entities,pid),all=total(st,entities);
+ row.share26=div(row.s26,prod.s26);row.share27=div(row.s27,prod.s27);
+ row.all26=div(row.s26,all.s26);row.all27=div(row.s27,all.s27);
+ row.shareChange=difference(row.share27,row.share26);row.allChange=difference(row.all27,row.all26);row.growth=change(row.s27,row.s26);
+ return row;
+}
+function targetSummary(st,ids){const values=ids.map(id=>st.targets[id]);return {sum:values.some(num)?sum(values):null,filled:values.filter(num).length,count:ids.length,complete:values.every(num)}}
+// Non-overlapping applied constraints, separate from draft inputs. Manual rows never normalize.
+function validateGroups27(st){
+ if(!Array.isArray(st.targetGroups27))throw Error('27有效目标模式无效');const used=new Set(),entities=[...new Set(st.records.map(r=>r.entity))];
+ for(const g of st.targetGroups27){const expected=st.mode==='province'?(g.key==='ALL'?['RA','RB']:['RA','RB'].includes(g.key)?[g.key]:[]):entities.includes(g.key)?[g.key]:[];
+  if(!expected.length||!Array.isArray(g.ids)||g.ids.length!==expected.length||!expected.every(x=>g.ids.includes(x))||new Set(g.ids).size!==g.ids.length||!num(g.target)||g.target<0)throw Error('27有效目标范围/数值无效');
+  for(const e of g.ids){if(used.has(e))throw Error('27有效目标范围重叠，省目标与下级目标不能同时强制');used.add(e)}
+ }
+}
+function normalize27(st){
+ validateGroups27(st);const original=originalRows(st.mode),rr={};for(const entity of [...new Set(st.records.map(r=>r.entity))])Object.assign(rr,ratios(original.filter(r=>r.entity===entity),st.k));
+ for(const g of st.targetGroups27){
+  const rows=st.records.filter(r=>g.ids.includes(r.entity)),fixed=sum(rows.filter(r=>r.manual).map(r=>r.s27)),auto=rows.filter(r=>!r.manual),raw=sum(auto.map(r=>num(r.s26)?r.s26*(rr[r.id]??1):null));
+  if(!rows.some(r=>r.manual?num(r.s27):num(r.s26)))throw Error(g.key+'销售全未提供，不能将未知当成0目标');
+  const tolerance=1e-12*Math.max(1,g.target);if(fixed>g.target+tolerance)throw Error(g.key+'手动27规模合计超过目标；请提高目标或减少/清除手动销售，未改原数据');
+  const remaining=Math.max(0,g.target-fixed);
+  if(remaining>tolerance&&!(raw>0))throw Error(g.key+'没有可调的自动基期规模；请先补充已确认26销售，或解锁手动档（旧版可用解锁旧手动按钮）');
+  if(remaining>tolerance&&auto.some(r=>num(r.s26)&&r.s26>0&&!num(r.r27)))throw Error(g.key+'自动档27年ROA未填，不能分配正销售，请先补ROA假设');
+  const autoProducts=new Set(auto.filter(r=>num(r.s26)&&r.s26>0).map(r=>r.pid));
+  const otherManual=rows.some(r=>r.manual&&!autoProducts.has(r.pid));
+  if(remaining>tolerance&&autoProducts.size===1&&otherManual)throw Error(g.key+'的目标余额不能全部计入「'+productName([...autoProducts][0])+'」；请按当前27年结构同比缩放，或先解锁其他产品手动档。未改原数据');
+  const factor=raw>0?remaining/raw:0;if(!num(factor))throw Error('目标与基期比例过大，无法有限精度计算');
+  auto.forEach(r=>r.s27=num(r.s26)?r.s26*(rr[r.id]??1)*factor:null);
+  for(const e of g.ids)st.multipliers[e]=factor;
+ }
+}
+function recalc(st,preserve=st.keep){
+ const next=clone(st);syncPeriods26(next);recalcBase(next,preserve);normalize27(next);st.records=next.records;st.multipliers=next.multipliers;
+}
+function activate27(st,groups){
+ const next=clone(st),affected=new Set(groups.flatMap(g=>g.ids));next.targetGroups27=(next.targetGroups27||[]).filter(g=>!g.ids.some(e=>affected.has(e))).concat(clone(groups));
+ recalc(next,false);Object.assign(st,next);
+}
+function applyTargets(st){
+ const ids=st.selected.filter(c=>c in st.targets);if(ids.length!==st.selected.length||!ids.length)throw Error('省版请用范围目标');
+ if(!targetSummary(st,ids).complete)throw Error('所选中心目标未填齐；不把部分合计当完整目标');
+ for(const e of ids)scaleCurrent27(st,[e],st.targets[e],e);
+}
+function productName(pid){return (MODEL.products.find(p=>p.id===pid)||{}).name||pid}
+function scaleCurrent27(st,ids,target,key){
+ if(!num(target)||target<0)throw Error('目标须为非负数，单位百万元');
+ const rows=st.records.filter(r=>ids.includes(r.entity)),cur=known(rows.map(r=>r.s27));
+ if(!(cur>0)&&!(cur===0&&target===0))throw Error('当前27年规模为0或未提供，不能按现有27年结构放大至该目标');
+ const factor=cur>0?target/cur:0;if(!num(factor))throw Error('目标与当前27年比例过大，无法有限精度计算');
+ rows.forEach(r=>{if(num(r.s27)){r.s27*=factor;if(!r.manual){r.manual=true;r.manualOrigin='user'}}});
+ const affected=new Set(ids);st.targetGroups27=(st.targetGroups27||[]).filter(g=>!g.ids.some(e=>affected.has(e))).concat([{key,ids:[...ids],target}]);
+ for(const e of ids)st.multipliers[e]=factor;return st;
+}
+function syncAppliedTargets27(st){
+ if(!Array.isArray(st.targetGroups27)||!st.targetGroups27.length)return st;
+ validateGroups27(st);
+ for(const g of st.targetGroups27){const cur=known(st.records.filter(r=>g.ids.includes(r.entity)).map(r=>r.s27));if(cur===null||cur<0)throw Error(g.key+'有效目标范围内27年销售未提供，不能同步总规模');g.target=cur;}
+ st.rangeTargets=st.rangeTargets||{};st.targets=st.targets||{};
+ for(const g of st.targetGroups27){if(st.mode==='province')st.rangeTargets[g.key]=g.target;else if(g.ids.length===1)st.targets[g.ids[0]]=g.target;}
+ return st;
+}
+function scale(st,target){
+ const key=st.mode==='province'?(st.selected.length>1?'ALL':st.selected[0]):st.selected.length===1?st.selected[0]:null;
+ if(!key)throw Error('中心汇总须按各中心自己的目标应用');scaleCurrent27(st,[...st.selected],target,key);
+}
+function validateState(data,mode){
+ const base=makeState(mode);if(!data||data.version!==MODEL.version||data.mode!==mode)throw Error('版本/范围不匹配，请使用本版导出的文件；跨版目标可用「仅导入中心目标」。');
+ if(!num(data.k)||data.k<0||data.k>3.4)throw Error('k范围须为0–3.4');
+ if(!Array.isArray(data.records)||data.records.length!==base.records.length)throw Error('评级行数不完整');
+ const by=Object.fromEntries(base.records.map(r=>[r.id,r])),seen=new Set();
+ data.records.forEach(r=>{const b=by[r.id];if(!b||seen.has(r.id))throw Error('评级重复或未知：'+r.id);seen.add(r.id);
+  if(r.entity!==b.entity||r.parent!==b.parent||r.pid!==b.pid||r.grade!==b.grade)throw Error('禁止改变评级所属范围：'+r.id);
+  for(const key of ['s26','s27'])if(r[key]!==null&&(!num(r[key])||r[key]<0))throw Error('销售无效：'+r.id);
+  for(const key of ['r26','r27'])if(r[key]!==null&&(!num(r[key])||Math.abs(r[key])>10))throw Error('ROA无效：'+r.id);
+  r.r26=b.r26;
+  if(num(r.s27)&&r.s27>0&&!num(r.r27))throw Error('有销售但缺27年ROA：'+r.id);
+  r.missing=b.missing;r.source=b.source;r.manual=!!r.manual;if(r.manual){if(r.manualOrigin===null||r.manualOrigin===undefined)r.manualOrigin='legacy';else if(!['user','legacy'].includes(r.manualOrigin))throw Error('27手动来源标记无效：'+r.id)}else r.manualOrigin=null;
+ });
+ const anchors=anchorSnapshot(mode);
+ data.anchors26=anchors;
+ data.targets26=data.targets26||base.targets26;validateTargets(data.targets26);
+ validateTargets(data.targets);if(!Array.isArray(data.selected)||!data.selected.length||data.selected.some(x=>!base.selected.includes(x))||new Set(data.selected).size!==data.selected.length)throw Error('范围选择无效');
+ data.targetGroups27=data.targetGroups27||[];validateGroups27(data);
+ for(const g of data.targetGroups27){const rows=data.records.filter(r=>g.ids.includes(r.entity)),cur=known(rows.map(r=>r.s27)),fixed=sum(rows.filter(r=>r.manual).map(r=>r.s27));if(cur===null||Math.abs(cur-g.target)>1e-9*Math.max(1,g.target)||fixed>g.target+1e-10*Math.max(1,g.target))throw Error('27有效目标与明细总规模/手动合计不一致：'+g.key);}
+ data.scenarioSchema='v8.8';syncPeriods26(data);
+ data.keep=!!data.keep;data.multipliers=data.multipliers||{};for(const v of Object.values(data.multipliers))if(!num(v)||v<0)throw Error('放大系数无效');
+ return clone(data);
+}
+function validateTargets(targets){if(!targets||MODEL.centers.some(c=>!(c.id in targets)))throw Error('中心目标不完整（未填请留空）');for(const c of MODEL.centers){const x=targets[c.id];if(x!==null&&(!num(x)||x<0))throw Error(c.id+'目标必须留空或非负数')}}
+function importTargetData(st,data){validateTargets(data.targets);const cs=MODEL.centers.filter(c=>data.mode==='chengdu'?c.parent==='RA':data.mode==='regional'?c.parent==='RB':true);for(const c of cs)st.targets[c.id]=data.targets[c.id]}
+function detailRows(st,entities=st.selected){
+ const out=[];
+ for(const entity of entities){const all=total(st,[entity]);for(const r of st.records.filter(r=>r.entity===entity)){
+  const p=total(st,[entity],r.pid),sh26=div(r.s26,p.s26),sh27=div(r.s27,p.s27);
+  out.push([entity,MODEL.products.find(p=>p.id===r.pid).name,r.grade,r.r26,r.s26,sh26,div(r.s26,all.s26),r.r27,r.s27,change(r.s27,r.s26),sh27,difference(sh27,sh26)*100,div(r.s27,all.s27),r.missing&&r.s26===null?'未提供；合计不完整':r.s26===null?'源格未列值':r.source]);
+  if(!num(difference(sh27,sh26)))out[out.length-1][11]=null;
+ }}return out;
+}
+const DETAIL_HEAD=['中心/范围','产品','评级','26年ROA','26年销售(百万元)','26年占本产品','26年占全产品','27年ROA','27年销售(百万元)','较26年规模(%)','占本产品','较26年占比(pp)','占全产品','说明'];
+function summaryRows(st,entities=st.selected){const out=[];for(const e of entities){for(const pid of [null,...MODEL.products.map(p=>p.id)]){const r=pid?metric(st,[e],pid):total(st,[e]);out.push([e,pid?MODEL.products.find(p=>p.id===pid).name:(r.incomplete?'当前已提供产品合计':'总计'),r.r26,r.s26,pid?r.all26:div(r.s26,r.s26),r.r27,r.s27,pid?r.all27:div(r.s27,r.s27),r.net26,r.net27,r.adj26,r.adj27,r.incomplete?'未提供产品不填0；非完整范围':'产品ROA=评级销售加权；净ROA含机构对账'])}}return out}
+// Immediate-child ledger: row -> product -> center/range -> selected aggregate.
+// At aggregate-product/grade views, children are their individual centers/ranges.
+function ledger26(st,entities=st.selected,pid=null,grade=null){
+ const t=total(st,entities,pid,grade);let children=[];
+ if(entities.length>1)children=entities.map(e=>({label:e,...total(st,[e],pid,grade)}));
+ else if(!pid)children=MODEL.products.map(p=>({label:p.name,...total(st,entities,p.id)}));
+ else if(!grade)children=[...new Set(t.rows.map(r=>r.grade))].map(g=>({label:g,...total(st,entities,pid,g)}));
+ const childProfit=children.length?sum(children.map(c=>c.p26)):t.raw26+t.baseAdj26;
+ return {...t,children,childProfit26:childProfit,layerAdj26:t.p26-childProfit,inheritedFixedAdj26:children.length?sum(children.map(c=>c.fixedAdj26)):0};
+}
+const API={syncPeriods26,periodTolerance26,displayRoa27,activate27,normalize27,validateGroups27,anchorSnapshot,reference26,ledger26,makeState,recalc,total,metric,ratios,scale,scaleCurrent27,syncAppliedTargets27,applyTargets,targetSummary,validateState,importTargetData,detailRows,summaryRows,div,change,difference};
+if(typeof module!=='undefined')module.exports=API;
+</script><script>'use strict';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const own=()=>MODEL.centers.filter(c=>CONFIG.mode==='chengdu'?c.parent==='RA':c.parent==='RB').map(c=>c.id);
+const pname=id=>MODEL.products.find(p=>p.id===id).name;
+const color=id=>({prodA:'#F26B21',prodB:'#4A6FA5',prodC:'#8E6BBF',prodD:'#2A9D8F',prodE:'#C9A227',prodF:'#7A8794',prodG:'#B08968'}[id]);
+// Display-only rounding. None of these functions assign values to the model or exported rows.
+const roundDisplay=x=>{const n=Number(x.toFixed(1));return Object.is(n,-0)?0:n};
+const displayPlain=x=>num(x)?roundDisplay(x).toFixed(1):'';
+const displayFmt=x=>num(x)?roundDisplay(x).toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1}):'未提供';
+const displayPct=x=>num(x)?displayPlain(x*100)+'%':'—';
+const displayPp=x=>num(x)?(roundDisplay(x*100)>0?'+':'')+displayPlain(x*100)+' pp':'—';
+const displaySigned=x=>num(x)?(roundDisplay(x*100)>0?'+':'')+displayPct(x):'—';
+const precisionSessions=new WeakMap();
+function precisionValue(el){return precisionSessions.get(el)?.edited?el.value:(el.dataset.raw??el.value)}
+function markPrecisionEdited(el){if(!el?.hasAttribute('data-precision'))return;let t=precisionSessions.get(el);if(!t){t={raw:el.dataset.raw??'',edited:false};precisionSessions.set(el,t)}t.edited=true;}
+function precisionEdited(el){
+ const t=precisionSessions.get(el),raw=t?.raw??el.dataset.raw??'',shown=raw===''?'':displayPlain(Number(raw));
+ if(!t?.edited&&(el.value===raw||el.value===shown))return false;
+ const val=x=>x.trim()===''?null:['sc-t','sc26-t'].includes(el.id)?parseAmount(x):Number(x),a=val(el.value),b=val(raw);
+ return !Object.is(a,b);
+}
+function finishPrecision(el){const raw=el.dataset.raw??'';el.value=raw===''?'':num(Number(raw))?displayPlain(Number(raw)):raw;precisionSessions.delete(el)}
+function formatPrecision(el,raw,force=false){el.dataset.precision='1';el.dataset.raw=raw===null?'':String(raw);if(force||document.activeElement!==el)finishPrecision(el)}
+function commitPrecision(el){
+ if(['sc-t','sc26-t'].includes(el.id)){const year=el.id==='sc26-t'?'26':'27';if(precisionEdited(el))storeTarget(el.value,year);renderScale(true);return}
+ if(el.id==='h-t'){if(precisionEdited(el))el.dataset.raw=el.value.trim();finishPrecision(el);helper();return}
+ if(el.dataset.grade&&el.dataset.key){
+  if(el.readOnly||!precisionEdited(el)){finishPrecision(el);return}
+  const raw=el.value.trim(),value=raw===''?null:Number(raw);if(value!==null&&!num(value))throw Error('请输入有效数字');
+  if(el.dataset.key==='r27')modifyRate(el.dataset.grade,value);else modifyAmount(el.dataset.grade,el.dataset.key,value);render();
+ }
+}
+// Reveal original precision only while focused; a focus/blur cycle alone never marks a cell manual.
+document.addEventListener('focusin',e=>{const el=e.target;if(!el.hasAttribute?.('data-precision'))return;const raw=el.hasAttribute('data-zero-reference')?(el.dataset.hypothesis??''):(el.dataset.raw??'');precisionSessions.set(el,{raw,edited:false});el.value=raw;el.select();});
+document.addEventListener('input',e=>{const el=e.target;markPrecisionEdited(el);if(el.id==='h-t')el.dataset.raw=el.value.trim();},true);
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.hasAttribute?.('data-precision')||!el.isConnected)return;try{commitPrecision(el)}catch(err){message(err.message,true);render(true)}});
+const init=()=>Object.assign(makeState(CONFIG.mode),{rangeTargets:{ALL:null,RA:null,RB:null},rangeTargets26:{ALL:null,RA:null,RB:null},view:{tab:'prodA',step:10,lock:false}});
+let state=init(),Z=100;
+const legacyStoreKey='profit-v8.1-legacy-layout-'+CONFIG.mode;
+const storeKey='profit-v8.8-two-periods-'+CONFIG.mode;
+const ename=x=>x==='ALL'?'XX分公司':x==='RA'?'A区':x==='RB'?'B区':x;
+function scope(){return state.selected.length>1?(CONFIG.mode==='province'?'ALL':CONFIG.mode==='chengdu'?'RA':'RB'):state.selected[0]}
+function scopeName(){const s=scope();return CONFIG.mode!=='province'&&state.selected.length>1?ename(s)+'汇总':ename(s)}
+const denominator=()=>CONFIG.mode==='province'?'全产品合计（示例原范围）':'当前已提供产品合计';
+function message(t,bad=false){$('io-msg').textContent=t;$('io-msg').className=bad?'bad':'ok'}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(snapshot()))}catch(e){$('store-warn').textContent='本地保存不可用，请导出数据备份。'}}
+function parseAmount(text){const t=String(text).trim().replace(/[,，\s]/g,'');if(!t)return null;const m=t.match(/^(\d+(?:\.\d*)?|\.\d+)(亿(?:元)?|万(?:元)?|百万(?:元)?)?$/);if(!m)throw Error('目标请输入非负数（百万），也可写35亿、3500万');const v=Number(m[1])*(m[2]?.startsWith('亿')?100:m[2]?.startsWith('万')?0.01:1);if(!num(v)||v<0)throw Error('目标数值无效');return v}
+function targetInfo(year='27'){
+ if(CONFIG.mode==='province'){const v=(year==='26'?state.rangeTargets26:state.rangeTargets)[scope()];return {value:v,complete:v!==null,filled:v===null?0:1,count:1,readonly:false}}
+ const ids=state.selected,t=targetSummary(year==='26'?{targets:state.targets26}:state,ids);return {value:t.sum,complete:t.complete,filled:t.filled,count:t.count,readonly:ids.length>1};
+}
+function snapshot(){const out=clone(state);out.layout='v8.8-original';if(CONFIG.mode==='province'){delete out.targets;delete out.targets26}else{out.targets=Object.fromEntries(own().map(c=>[c,out.targets[c]]));out.targets26=Object.fromEntries(own().map(c=>[c,out.targets26[c]]));}return out}
+function validate(data){
+ if(!data||data.mode!==CONFIG.mode)throw Error('本版范围不匹配；省版与两份中心版不能交叉覆盖。');
+ if(data.version!==MODEL.version)throw Error('版本不匹配，请使用本版导出的文件；旧V8消费产品分类已更正，不能直接覆盖。');
+ const x=clone(data),base=init();if(x.layout==='v8.1-original')x.targetGroups27=[];x.targets=CONFIG.mode==='province'?base.targets:{...base.targets,...x.targets};x.targets26=CONFIG.mode==='province'?base.targets26:{...base.targets26,...x.targets26};
+ let result=validateState(x,CONFIG.mode);
+ const sel=result.selected,allowed=CONFIG.mode==='province'?['RA','RB']:own();
+ if(!(sel.length===1||sel.length===allowed.length&&allowed.every(c=>sel.includes(c))))throw Error('选择只支持单一范围/中心或本版完整汇总。');
+ const ts=result.rangeTargets||base.rangeTargets;for(const k of ['ALL','RA','RB'])if(ts[k]!==null&&(!num(ts[k])||ts[k]<0))throw Error('范围目标无效：'+k);result.rangeTargets=Object.fromEntries(['ALL','RA','RB'].map(k=>[k,ts[k]]));
+ const ts26=result.rangeTargets26||base.rangeTargets26;for(const k of ['ALL','RA','RB'])if(ts26[k]!==null&&(!num(ts26[k])||ts26[k]<0))throw Error('26范围目标无效：'+k);result.rangeTargets26=Object.fromEntries(['ALL','RA','RB'].map(k=>[k,ts26[k]]));
+ result.view={...base.view,...result.view};if(!MODEL.products.some(p=>p.id===result.view.tab))throw Error('产品标签无效');if(![1,5,10,50].includes(result.view.step))throw Error('调节步长无效');result.view.lock=!!result.view.lock;
+ result.layout='v8.8-original';return result;
+}
+try{const saved=localStorage.getItem(storeKey)||localStorage.getItem('profit-v8.7-two-periods-'+CONFIG.mode)||localStorage.getItem(legacyStoreKey);if(saved)state=validate(JSON.parse(saved))}catch(e){message('旧记录未迁移，旧版缓存未改：'+e.message,true)}
+function selectScope(key){
+ if(CONFIG.mode==='province'){if(!['ALL','RA','RB'].includes(key))throw Error('未知范围');state.selected=key==='ALL'?['RA','RB']:[key]}
+ else{const allKey=CONFIG.mode==='chengdu'?'RA':'RB';if(key===allKey)state.selected=own();else if(own().includes(key))state.selected=[key];else throw Error('未知中心')}
+ render(true);
+}
+function renderScope(){
+ const choices=CONFIG.mode==='province'?['ALL','RA','RB']:[CONFIG.mode==='chengdu'?'RA':'RB',...own()];
+ $('seg-scope').innerHTML=choices.map(k=>`<button data-scope="${k}" data-v="${k}" class="${scope()===k?'on':''}">${CONFIG.mode!=='province'&&(k==='RA'||k==='RB')?ename(k)+'汇总':ename(k)}</button>`).join('');
+}
+function storeTarget(raw,year='27'){const v=parseAmount(raw);if(CONFIG.mode==='province')(year==='26'?state.rangeTargets26:state.rangeTargets)[scope()]=v;else if(state.selected.length===1)(year==='26'?state.targets26:state.targets)[state.selected[0]]=v;else throw Error('汇总目标由各中心向上汇总，请切到单中心填写。');if(year==='27'&&v===null){const key=CONFIG.mode==='province'?scope():state.selected[0];state.targetGroups27=state.targetGroups27.filter(g=>g.key!==key)}save();return v}
+function renderScale(force=false){
+ const t=targetInfo(),input=$('sc-t');input.readOnly=t.readonly;input.placeholder='未填';
+ formatPrecision(input,t.value,force);
+ input.title=CONFIG.mode==='province'?'本范围目标；单位百万，也可输入35亿、3500万':t.readonly?'汇总只读；依次选择单中心，在这里填写各自目标':'本中心独立目标，切换后保留；单位百万，也可输入35亿';
+ const cur=total(state).s27;$('sc-go').disabled=!t.complete;
+ if(CONFIG.mode==='province'){
+  $('sc-hint').textContent=`${scopeName()}目标草稿${t.value===null?'未填':' '+displayFmt(t.value)+' 百万'}；点击应用后按当前27年结构同比缩放到该目标，产品占比不变。`;
+  $('sc-note').textContent='';
+ }else{
+  $('sc-hint').textContent=t.readonly?`各中心目标向上汇总：已填 ${t.filled}/${t.count}，${t.complete?'完整目标 '+displayFmt(t.value)+' 百万':'非完整目标'+(t.value===null?'（未填）':'；已填部分 '+displayFmt(t.value)+' 百万')}。汇总只读，请切到各中心在此填写。`:`${scopeName()}独立目标：${t.value===null?'未填':displayFmt(t.value)+' 百万'}，切换中心会保留；空白不是0。`;
+  $('sc-note').textContent=t.readonly?'目标填齐后，按每个中心自己的目标分别缩放；不同中心缩放倍数不同时，汇总ROA可能因中心结构改变而变。':'仅作用本中心当前已提供产品；不补未提供产品，不拆分规划对照。';
+ }
+ const a=targetInfo('26'),el=$('sc26-t');el.readOnly=a.readonly;formatPrecision(el,a.value,force);el.title=a.readonly?'26各中心目标向上汇总；请切到单中心填写':'26全年测算目标（百万），不自动12/11折算；空白不是0';
+ const s26=total(state).s26;$('sc26-go').disabled=!a.complete||!(s26>0||s26===0&&a.value===0);
+ $('sc26-hint').textContent=a.readonly?`26中心目标已填 ${a.filled}/${a.count}；${a.complete?'合计 '+displayFmt(a.value)+' 百万，按各中心目标分别放大':'未填齐，不能应用部分合计'}。`:`${scopeName()}26目标${a.value===null?'未填':' '+displayFmt(a.value)+' 百万'}；原1—11月基期保留供重置。`;
+ const active=state.targetGroups27.filter(g=>g.ids.some(e=>state.selected.includes(e))),locked=state.records.filter(r=>state.selected.includes(r.entity)&&r.manual),legacy=locked.filter(r=>r.manualOrigin==='legacy');
+ $('sc-note').textContent='应用目标按当前27年结构同比缩放，不按26年结构重算。之后改分产品或分评级，上方27年总规模同步变化；不会用其他自动档把差额补回，也不会把余额全部计入某一产品。'+(active.length?'当前生效：'+active.map(g=>ename(g.key)+' '+displayFmt(g.target)+' 百万').join('；')+'。':'当前无已应用27目标；输入是草稿，点应用生效。')+' 清空同名目标退出其联动；省目标需回XX分公司解除。省目标与下级目标互斥，应用新范围替代重叠约束。拖k时若仍有自动档，才会在当前目标内调结构。';
+ if(active.some(g=>sum(state.records.filter(r=>g.ids.includes(r.entity)&&r.manual).map(r=>r.s27))>=g.target-1e-9))$('sc-note').textContent+=' 目标已被手动档占满或为0，k无可调余额。';
+ $('sc-migrate').hidden=!legacy.length;$('sc-migrate').disabled=!t.complete;$('sc-migrate').textContent='解锁旧版手动并联动（'+legacy.length+'档）';
+ $('klock').checked=state.keep;
+}
+function results(){const t=total(state),s=t.p27>=0?'已有缓冲':'离盈亏平衡还差';
+ const card=(cl,n,b,c)=>`<div class="card ${cl}"><div class="nm">${n}</div><div class="v num">${b}</div><div class="c">${c}</div></div>`;
+ $('res').innerHTML=card('hl',t.s27===0?'整体 ROA（26参考）':'整体 ROA',displayPct(t.displayNet27),`26年固定 ${displayPct(t.net26)} ｜ 较26年 ${displayPp(difference(t.displayNet27,t.net26))}`)+card('','利润（百万）',displayFmt(t.p27),`26年固定口径 ${displayFmt(t.p26)} ｜ 差额 ${displayFmt(t.p27-t.p26)}`)+card('',s+'（百万）',displayFmt(Math.abs(t.p27)),`26 年 ${displayFmt(Math.abs(t.p26))} ｜ 26按固定净ROA`);
+ const all=total(state),prod=total(state,state.selected,state.view.tab);
+ $('totdyn').innerHTML=`<div class="tb"><span class="tn">${scopeName()} · 26 年全年测算总规模</span><b class="tv num">${displayFmt(all.s26)}</b><span class="tu">百万</span><span class="tm">${denominator()} · 1—11月 ${displayFmt(all.s26JanOct)} / 11—12月 ${displayFmt(all.s26NovDec)}</span><span id="scale26-control" class="scale26-control"><label class="sci">26全年目标 <input type="text" id="sc26-t" inputmode="decimal" placeholder="未填" autocomplete="off" aria-label="26年全年测算目标"> 百万</label><button id="sc26-go" class="btn">放大/应用26年</button><span class="tm" id="sc26-hint"></span></span></div><div class="tb"><span class="tn">27 年总规模</span><b class="tv num">${displayFmt(all.s27)}</b><span class="tu">百万</span><span class="tm">较26年规模 ${displaySigned(change(all.s27,all.s26))}</span></div><div class="tb"><span class="tn">本产品 · ${pname(state.view.tab)}</span><b class="tv num">${displayFmt(prod.s27)}</b><span class="tu">百万</span><span class="tm">26 年全年 ${displayFmt(prod.s26)} ｜ 占全产品 ${displayPct(div(prod.s27,all.s27))}</span></div>`;
+ const coverage=CONFIG.mode==='province'?'全公司版沿用原 A 区＋B 区范围及产品E，不被其他版本覆盖。':'示例：其他类已并入产品E；'+(state.selected.includes('某中心')?'某中心产品F未提供，分母为当前已提供产品合计。':'按本次已提供产品测算。');
+ $('resnote').innerHTML=`<b>${scopeName()} · 分评级</b>　${coverage}<br><span class="tag">27年原模型对账</span> ${displayFmt(t.adj27)} 百万已计入整体利润和ROA；产品ROA不含此项。按所属范围固定对账率×当年销售计入，26年为全年测算：评级/产品参考ROA与整体净ROA固定原值；结构差额单列对账。`;
+ $('k-v').textContent=state.k.toFixed(2);$('k-r').value=state.k;
+ $('k-line').innerHTML='<b>k 怎么用：</b>每档变化≈k×默认ROA；盈利加、亏损减，单档±30.0%，各自平衡。手动27年销售保留；ROA输入只改27年假设，不改26年ROA或k基准。';
+ $('btn-reset27').disabled=!state.records.filter(r=>state.selected.includes(r.entity)).some(r=>r.manual);
+}
+function shares(){
+ const all=total(state),ms=MODEL.products.map(p=>({p,m:metric(state,state.selected,p.id)})),mx=Math.max(1e-9,...ms.flatMap(x=>[x.m.all26||0,x.m.all27||0]));
+ $('pshare').style.display='block';$('pshare').innerHTML='<div class="ph"><b>产品占比对比</b><span>26年→27年，占'+denominator()+'；点产品切换标签。26为原固定产品参考ROA，27按当前评级销售加权，0规模显示26参考；均不含对账。</span></div><div class="pg">'+ms.map(({p,m})=>`<div class="pc ${p.id===state.view.tab?'sel':''}" data-tab="${p.id}"><div class="pn"><span><i style="background:${color(p.id)}"></i>${p.name}</span></div><div class="pv">${displayPct(m.all26)} → <b>${displayPct(m.all27)}</b></div><div class="pb"><i class="a" style="width:${(m.all26||0)/mx*100}%"></i><i class="b" style="width:${(m.all27||0)/mx*100}%;background:${color(p.id)}"></i></div><div class="pdl"><b>${displayPp(m.allChange)}</b></div><div class="pr">ROA ${displayPct(m.r26)} → <b>${displayPct(m.displayR27)}</b></div></div>`).join('')+'</div><div class="pf">整体参考ROA（26固定、27按结构，不含对账） '+displayPct(all.r26)+' → '+displayPct(all.displayR27)+'；27年总规模 '+displayFmt(all.s27)+' 百万。</div>';
+}
+const rowsFor=g=>state.records.filter(r=>state.selected.includes(r.entity)&&r.pid===state.view.tab&&r.grade===g);
+function tableInput(grade,key,v,readonly=false,rate=false,manual=false,extra=''){return `<input type="text" data-grade="${esc(grade)}" data-key="${key}" inputmode="decimal" ${extra} ${readonly?'readonly':''} class="${rate?'w56 ':''}${manual?'chg':'est'}" placeholder="未提供" data-precision="1" data-raw="${num(v)?v*(rate?100:1):''}" value="${displayPlain(num(v)?v*(rate?100:1):null)}" aria-label="${esc(grade+' '+key)}">`}
+function table(){
+ const tab=state.view.tab,single=state.selected.length===1,grades=[...new Set(state.records.filter(r=>state.selected.includes(r.entity)&&r.pid===tab).map(r=>r.grade))];
+ $('tabs').style.display='flex';$('tabs').innerHTML=MODEL.products.map(p=>`<button data-tab="${p.id}" data-t="${p.id}" class="${tab===p.id?'on':''}">${p.name}</button>`).join('');
+ $('adj-t').textContent=scopeName()+' · 按评级调节：'+pname(tab);$('adj-s').textContent=single?'1—11月原数只读；只改11—12月预计，全年为两段之和；单位百万':CONFIG.mode==='province'?'1—11月只读；11—12月可直接改，按当期已有比例分配，零档使用已知全年规模权重':'中心汇总11—12月只读，请到单中心填写；1—11月原数不改';
+ $('lock-t').textContent='锁定27年本产品规模（调一档，其余档按比例补减）';$('lock').checked=state.view.lock;
+ $('lock-note').textContent='不勾：改某档，产品与总规模一起变；勾上：其他已有档按比例反向补齐，产品合计不变。';
+ let h='<table id="rating-table"><thead><tr><th>评级</th><th>ROA（%）</th><th>26年1—11月销售</th><th>26年11—12月销售</th><th style="text-align:center">27 年销售</th><th>较26年规模</th><th>占本产品</th><th>较26年占比</th><th>占全产品</th><th>利润</th></tr></thead><tbody>';
+ for(const grade of grades){const m=metric(state,state.selected,tab,grade),rs=m.rows,readSale=!single&&m.s27===null,readRate=!single&&m.s27===null;
+ const ctl=tableInput(grade,'s27',m.s27,readSale,false,rs.some(r=>r.manual)),sameHyp=rs.length&&rs.every(r=>r.r27===rs[0].r27),hyp=sameHyp&&num(rs[0].r27)?rs[0].r27*100:'',rateAttrs=m.s27===0?`data-zero-reference="1" data-hypothesis="${hyp}" title="0规模默认显示26参考；聚焦可编辑27假设，恢复正销售后使用"`:'';
+ h+=`<tr><td>${esc(grade)}</td><td>${tableInput(grade,'r27',m.displayR27,readRate,true,false,rateAttrs)}<span class="rtag" title="${m.s27===0?'0规模默认显示26参考；聚焦可编辑27假设；恢复正销售后按27假设显示':'26年继承ROA '+displayPct(m.r26)+'；只编辑27年假设'}">${m.s27===0?'26参考':'沿用'}</span></td><td>${tableInput(grade,'s26JanOct',m.s26JanOct,true)}</td><td>${tableInput(grade,'s26NovDec',m.s26NovDec,(!single&&CONFIG.mode!=='province')||!rs.some(r=>num(r.s26JanOct)&&num(r.r26)))}</td><td style="text-align:center"><span class="ctl"><button data-nudge="-1" data-grade="${esc(grade)}" ${readSale?'disabled':''}>－</button>${ctl}<button data-nudge="1" data-grade="${esc(grade)}" ${readSale?'disabled':''}>＋</button></span></td><td class="num">${displaySigned(m.growth)}</td><td class="num">${displayPct(m.share27)}</td><td class="num">${displayPp(m.shareChange)}</td><td class="num">${displayPct(m.all27)}</td><td class="num">${m.s27===null?'未提供':displayFmt(m.raw27)}</td></tr>`;
+ }
+ const p=metric(state,state.selected,tab);
+ h+=`<tr class="total"><td>本产品合计</td><td>${displayPct(p.displayR27)}</td><td>${tableInput('__product__','s26JanOct',p.s26JanOct,true)}</td><td>${tableInput('__product__','s26NovDec',p.s26NovDec,(!single&&CONFIG.mode!=='province')||!p.rows.some(r=>num(r.s26JanOct)))}</td><td style="text-align:center">${displayFmt(p.s27)}</td><td>${displaySigned(p.growth)}</td><td>${displayPct(p.share27)}</td><td>${displayPp(p.shareChange)}</td><td>${displayPct(p.all27)}</td><td>${p.s27===null?'未提供':displayFmt(p.raw27)}</td></tr><tr class="chk2"><td colspan="9">整体结果另含对账调整，不属于本产品</td><td>${displayFmt(total(state).adj27)}</td></tr></tbody></table>`;
+ $('rt').innerHTML=h;
+ $('adj-note').textContent='占本产品＝本档÷所选范围本产品；占全产品＝本档÷所选范围'+denominator()+'。较26年规模为同比%；较26年占比为两年占本产品之差（pp）。0/未提供分母显示—。浅橙＝手动27年销售；ROA为27年假设，26年评级/产品参考ROA和整体净ROA固定；11—12月预计非负，未新增填0；全年＝只读1—11月＋预计11—12月。产品预计按当期已有比例修改，无当期规模则用已知全年权重。0规模27 ROA仅显示26参考，不改27假设或利润。';
+ for(const b of $('seg-step').querySelectorAll('button'))b.classList.toggle('on',Number(b.dataset.v)===state.view.step);
+}
+// v7 heatColor palette/curve retained; renderer expands the original rounded rating card to expose pp.
+function heatColor(c){
+ if(!num(c))return {bg:'#EEEEEC',fg:'#8A8A8A'};
+ if(Math.abs(c)<0.0005)return {bg:'#F3F2EF',fg:'#555'};
+ const t=Math.min(1,Math.abs(c)/.3),k=.12+.88*t,col=c>0?[34,150,84]:[214,64,54],m=v=>Math.round(255+(v-255)*k);
+ return {bg:`rgb(${m(col[0])},${m(col[1])},${m(col[2])})`,fg:t>.5?'#fff':'#2B2B2B'};
+}
+function ratingHeatCard(m,label,pid,grade,kind,product){
+ const a=product?m.all26:m.share26,b=product?m.all27:m.share27,d=difference(b,a),signal=kind==='scale'?m.growth:d,c=heatColor(signal),name=label+(m.incomplete?'（部分）':''),main=kind==='scale'?displaySigned(m.growth):displayPp(d),heading=kind==='scale'?'规模变化率':'占比变化',roa='ROA '+displayPct(m.displayR27),currentLabel=kind==='scale'?'27规模':product?'27占全产品':'27占本产品',currentValue=kind==='scale'?displayFmt(m.s27):num(b)?displayPct(b):m.s27===null?'未提供':'—',current=currentLabel+' '+currentValue,tip=name+'；'+current+(kind==='scale'?' 百万元':'')+'；'+heading+' '+main+'；'+roa;
+ return `<div class="hc h82-card ${product?'h82-product':'h82-grade'}" data-product="${esc(pid)}" data-grade="${esc(grade||'')}" data-kind="${kind}" data-growth="${num(m.growth)?m.growth:''}" data-pp="${num(d)?d*100:''}" data-roa="${num(m.displayR27)?m.displayR27:''}" data-s27="${num(m.s27)?m.s27:''}" data-share27="${num(b)?b:''}" role="cell" aria-label="${esc(tip)}" title="${esc(tip)}" style="background:${c.bg};color:${c.fg}"><span class="h84-text h82-name">${esc(name)}</span><span class="h84-text h87-current">${current}</span><span class="h84-text h83-metric-label">${heading}</span><strong class="h84-text h82-main">${main}</strong><span class="h84-text h82-roa">${roa}</span></div>`;
+}
+function renderRatingHeat(kind){
+ const products=MODEL.products.map(p=>({p,grades:[...new Set(state.records.filter(r=>state.selected.includes(r.entity)&&r.pid===p.id).map(r=>r.grade))]})),maxc=Math.max(...products.map(r=>r.grades.length));
+ let g=`<div id="${kind}-rating-matrix" class="h84-grid" style="--grade-columns:${maxc}" role="table" aria-label="${kind==='scale'?'规模变化':'规模占比变化'}评级卡片热力图"><div class="h84-head-row" role="row"><span class="h84-head" role="columnheader">产品</span><span class="h84-head h84-grade-head" role="columnheader" style="grid-column:span ${maxc}">评级档 · 左上角为档位名，无档位留空</span><span class="h84-head h84-total-head" role="columnheader">产品合计</span></div>`;
+ for(const {p,grades} of products){g+=`<div class="h82-row h84-row" data-product="${p.id}" role="row"><span class="h82-row-label h84-row-label" role="rowheader">${esc(p.name)}</span>`;
+  for(const grade of grades)g+=ratingHeatCard(metric(state,state.selected,p.id,grade),grade,p.id,grade,kind,false);
+  for(let ci=grades.length;ci<maxc;ci++)g+='<div class="h82-empty" role="cell" aria-label="本产品无此档位"></div>';
+  g+=ratingHeatCard(metric(state,state.selected,p.id),p.name,p.id,null,kind,true)+'</div>';
+ }
+ return g+'</div>';
+}
+function comparisonRows(){let h='<tr><th>产品</th><th>26年规模</th><th>27年规模</th><th>较26年规模</th><th>26年占全产品</th><th>27年占全产品</th><th>较26年占比变化</th><th>26固定参考ROA</th><th>27年ROA</th></tr>';for(const p of MODEL.products){const m=metric(state,state.selected,p.id);h+=`<tr><td>${p.name}</td><td>${displayFmt(m.s26)}</td><td>${displayFmt(m.s27)}</td><td>${displaySigned(m.growth)}</td><td>${displayPct(m.all26)}</td><td>${displayPct(m.all27)}</td><td>${displayPp(m.allChange)}</td><td>${displayPct(m.r26)}</td><td>${displayPct(m.displayR27)}</td></tr>`}const a=total(state);return h+`<tr class="total"><td>${denominator()}</td><td>${displayFmt(a.s26)}</td><td>${displayFmt(a.s27)}</td><td>${displaySigned(change(a.s27,a.s26))}</td><td>${displayPct(div(a.s26,a.s26))}</td><td>${displayPct(div(a.s27,a.s27))}</td><td>${displayPp(difference(div(a.s27,a.s27),div(a.s26,a.s26)))}</td><td>${displayPct(a.r26)}</td><td>${displayPct(a.displayR27)}</td></tr>`}
+function structure(){
+ $('f-struct').innerHTML=['scale','share'].map(kind=>`<section class="h82-section ${kind==='share'?'gap':''}"><h3>${kind==='scale'?'① 规模变化热力图 · 产品 × 评级':'② 规模占比变化热力图 · 产品 × 评级'}</h3><p class="tiny">${kind==='scale'?'27规模单位：百万元；变化率＝27全年÷26全年−1；ROA为27加权（0规模为26参考）。':'27占比：评级占本产品，产品合计占'+denominator()+'；变化pp＝27占比−26占比；0规模ROA为26参考。'} 红减绿增，未知/0分母显示—。</p><div id="${kind}-heat" class="h82-scroll" tabindex="0" role="region" aria-label="${kind==='scale'?'规模变化':'占比变化'}完整评级热力图">${renderRatingHeat(kind)}</div></section>`).join('')+'<details class="otbl" open><summary>对比表</summary><div class="vwrap"><table id="comparison-table">'+comparisonRows()+'</table></div></details>';
+}
+function details(){
+ const rows=detailRows(state),head=[...DETAIL_HEAD];head[4]='26年全年销售';head[7]='27年ROA（0规模为26参考）';
+ $('f-detail').innerHTML='<h3>分评级明细 · '+scopeName()+' · 单位百万</h3><div class="scroll vwrap"><table><thead><tr>'+head.map(x=>'<th>'+esc(x.replace('中心/范围','范围'))+'</th>').join('')+'<th>26年1—11月销售</th><th>26年11—12月预计</th></tr></thead><tbody>'+rows.map(row=>{const r=state.records.find(x=>x.entity===row[0]&&pname(x.pid)===row[1]&&x.grade===row[2]),values=[...row];if(r.s27===0)values[7]=r.r26;return '<tr>'+values.map((v,i)=>'<td>'+(i===11?num(v)?displayPp(v/100):'—':[3,5,6,7,9,10,12].includes(i)?displayPct(v):[4,8].includes(i)?displayFmt(v):esc(v))+'</td>').join('')+'<td>'+displayFmt(r.s26JanOct)+'</td><td>'+displayFmt(r.s26NovDec)+'</td></tr>'}).join('')+'</tbody></table></div>';
+}
+function recon(){
+ const t=ledger26(state),row=(name,m)=>`<tr><td>${esc(name)}</td><td>${displayFmt(m.s26)}</td><td>${displayPct(m.net26)}</td><td>${displayPct(m.structureNet26)}</td><td>${displayFmt(m.raw26)}</td><td>${displayFmt(m.baseAdj26)}</td><td>${displayFmt(m.childProfit26)}</td><td>${displayFmt(m.layerAdj26)}</td><td>${displayFmt(m.fixedAdj26)}</td><td>${displayFmt(m.p26)}</td></tr>`;
+ const head='<tr><th>26年层级</th><th>当前规模</th><th>固定参考净ROA</th><th>当前结构净ROA（参考）</th><th>评级利润和</th><th>原按规模对账</th><th>下级净利润和</th><th>本层固定ROA差额</th><th>累计固定ROA差额</th><th>固定口径净利润</th></tr>';
+ let lines=row(scopeName(),t);if(state.selected.length>1)for(const p of MODEL.products)lines+=row(scopeName()+' / '+p.name,ledger26(state,state.selected,p.id));
+ for(const e of state.selected){if(state.selected.length>1)lines+=row(ename(e),ledger26(state,[e]));for(const p of MODEL.products)lines+=row(ename(e)+' / '+p.name,ledger26(state,[e],p.id));}
+ let h=`<h3>对账与口径</h3><p class="tiny">26年：净利润＝原固定净ROA×当前规模；评级ROA和产品参考ROA不改。评级利润和＋原按规模对账＋累计固定ROA差额＝净利润；下级净利润和＋本层差额＝本层净利润。范围差额只记本层，不改${CONFIG.mode==='province'?'下级范围':'中心'}。27年仍用原逐档模型与按规模对账，不使用26额外差额。无原基数的未提供产品不编造锚点。</p><div class="vwrap"><table id="recon26-table">${head}${lines}</table></div>`;
+ if(CONFIG.mode==='province')h+='<p class="tiny">原1—11月销售、评级ROA及原按规模对账来自示例基期；全公司当前销售＝A区＋B区，固定净利润另含省级差额。</p>';
+ else h+='<p class="tiny">中心销售采用已核对源表；其他类→产品E；某中心产品F未提供，不补0。原1—11月基期留存供重置。</p><details><summary>新旧范围差额（百万，不作同口径增长）</summary><div class="vwrap"><table><tr><th>范围</th><th>产品</th><th>新表已提供</th><th>示例原范围</th><th>差额</th></tr>'+MODEL.differences.filter(x=>x.scope===(CONFIG.mode==='chengdu'?'RA':'RB')).map(x=>`<tr><td>${ename(x.scope)}</td><td>${x.name}</td><td>${displayFmt(x.new)}</td><td>${displayFmt(x.old)}</td><td>${displayFmt(x.difference)}</td></tr>`).join('')+'</table></div></details>';
+ $('f-recon').innerHTML=h;
+ $('foot').textContent='26年1—11月原数只读；11—12月为可编辑预计；全年为两段之和，不是全年实绩，不自动年化。26固定参考ROA与结构推算ROA分列对账；27保持原模型。单位百万；页面1位小数，计算及导出保留精度。';
+}
+let HSOL=null;
+function helper(){
+ const btn=$('h-apply'),out=$('h-res');btn.disabled=true;HSOL=null;
+ const rows=state.records.filter(r=>state.selected.includes(r.entity)&&r.pid!=='prodG'),keys=[...new Set(rows.map(r=>r.pid+'|'+r.grade))];
+ const opts='<option value="auto">自动选择</option>'+keys.map(k=>{const [p,g]=k.split('|');return `<option value="${esc(k)}">${esc(pname(p)+' · '+g)}</option>`}).join('');
+ for(const id of ['h-a','h-b']){const v=$(id).value;$(id).innerHTML=opts;$(id).value=keys.includes(v)?v:'auto'}
+ const t=total(state),prodG=total(state,state.selected,'prodG'),D=t.s27-(prodG.s27||0),P=t.p27-prodG.raw27,raw=precisionValue($('h-t')).trim(),goal=raw===''?null:Number(raw)/100;
+ const fail=text=>{out.className='hres bad';out.textContent=text};out.className='hres';
+ if(!num(goal)||!(D>0)){fail('目标需填有效数字（%），且当前已有非产品G销售。');return}
+ if(Math.abs(goal-P/D)<1e-10){out.textContent='已在目标上，无需挪动（不含产品G）。';return}
+ const solve=(from,to)=>{if(from===to)return null;const pairs=[];let SA=0;
+  for(const e of state.selected){const a=rows.find(r=>r.entity===e&&r.pid+'|'+r.grade===from);if(!a||!(a.s27>0))continue;const b=rows.find(r=>r.entity===e&&r.pid+'|'+r.grade===to);if(!b||!num(b.s27)||!num(a.r27)||!num(b.r27))return null;SA+=a.s27;pairs.push({a:a.id,b:b.id,s:a.s27,r:b.r27-a.r27})}
+  if(!(SA>0))return null;const gain=pairs.reduce((x,p)=>x+p.s/SA*p.r,0);if(Math.abs(gain)<1e-12)return null;const x=(goal*D-P)/gain;return x>=0&&x<=SA+1e-9?{pairs,SA,x,goal,from,to}:null;
+ };
+ const av=$('h-a').value,bv=$('h-b').value,aa=av==='auto'?keys:[av],bb=bv==='auto'?keys:[bv];
+ for(const a of aa){for(const b of bb){const sol=solve(a,b);if(sol&&(!HSOL||sol.x<HSOL.x))HSOL=sol}}
+ if(!HSOL&&av!=='auto'&&bv!=='auto')HSOL=solve(bv,av);
+ if(!HSOL){fail('所选评级及当前已提供规模内不可达；可换评级或调目标，不补未提供销售。');return}
+ const label=k=>{const [p,g]=k.split('|');return pname(p)+' · '+g};
+ out.textContent='保持总规模，将「'+label(HSOL.from)+'」压缩 '+displayFmt(HSOL.x)+' 百万，转入「'+label(HSOL.to)+'」，不含产品GROA可达 '+displayPct(goal)+'。按转出评级的各范围已有销售比例分摊。';btn.disabled=false;
+}
+function applyHelper(){helper();if(!HSOL)return;const next=clone(state),sol=HSOL;
+ for(const p of sol.pairs){const a=next.records.find(r=>r.id===p.a),b=next.records.find(r=>r.id===p.b),amount=sol.x*p.s/sol.SA;a.s27=Math.max(0,a.s27-amount);b.s27+=amount;a.manual=b.manual=true;a.manualOrigin=b.manualOrigin='user'}
+ if(next.targetGroups27.length)recalc(next,false);state=next;render();message('已应用评级转移；总规模和各范围规模不变。');
+}
+function render(forceScale=false){renderScope();results();renderScale(forceScale);shares();table();structure();details();recon();helper();save()}
+function modifyAmount(grade,key,value){
+ if(value!==null&&(!num(value)||value<0))throw Error('销售须为非负数，空白表示未提供');
+ const next=clone(state),rs=next.records.filter(r=>next.selected.includes(r.entity)&&r.pid===next.view.tab&&r.grade===grade);
+ if(['s26','s26JanOct','s26NovDec'].includes(key)){
+  if(key!=='s26NovDec')throw Error('1—11月原数和全年合计只读，请编辑11—12月预计销售');
+  if(value===null)throw Error('已有1—11月原数的预计销售不能留空；11—12月未新增请填0');
+  if(next.selected.length>1&&CONFIG.mode!=='province')throw Error('中心汇总预计只读，请切单中心');
+  const rows=(grade==='__product__'?next.records.filter(r=>next.selected.includes(r.entity)&&r.pid===next.view.tab):rs).filter(r=>num(r.s26JanOct)&&num(r.r26));
+  if(!rows.length)throw Error('原1—11月未提供，不能反推预计或填0');
+  let weights=rows.map(r=>r.s26NovDec),denom=sum(weights),basis='11—12月已有预计';
+  if(!(denom>0)){weights=rows.map(r=>r.s26);denom=sum(weights);basis='当前全年已知规模';}
+  if(!(denom>0)&&grade!=='__product__'){
+   weights=rows.map(r=>total(next,[r.entity],r.pid).s26||0);denom=sum(weights);basis='本产品全年已知规模';
+   if(!(denom>0)){weights=rows.map(r=>total(next,[r.entity]).s26||0);denom=sum(weights);basis='全产品全年已知规模';}
+  }
+  if(value>0&&!(denom>0))throw Error(grade==='__product__'?'本产品无可用评级权重，请先填一个已确认评级的预计销售':'该档及上层无已知规模权重，无法自动分配，请到A区/B区确认');
+  rows.forEach((r,i)=>{r.s26NovDec=value===0?0:rows.length===1?value:value*weights[i]/denom;r.s26=r.s26JanOct+r.s26NovDec});
+  syncPeriods26(next);recalc(next,false);state=next;message('11—12月已按'+basis+'分配；1—11月原数未改，全年为两段之和。');return;
+ }
+ const old=known(rs.map(r=>r.s27)),others=next.records.filter(r=>next.selected.includes(r.entity)&&r.pid===next.view.tab&&r.grade!==grade&&num(r.s27));
+ if(next.view.lock){if(value===null||old===null)throw Error('锁定时不能清空销售');const delta=value-old,pool=sum(others.map(r=>r.s27));if(delta>pool+1e-9)throw Error('其他档规模不足，无法保持本产品规模');if(pool>0)others.forEach(r=>{r.s27*=Math.max(0,(pool-delta)/pool);r.manual=true;r.manualOrigin='user'});else if(Math.abs(delta)>1e-9)throw Error('无其他已有档可补减');}
+ if(rs.length===1){if(value>0&&!num(rs[0].r27))throw Error('请先填写27年ROA');rs[0].s27=value;rs[0].manual=true;rs[0].manualOrigin='user'}
+ else{if(value===null)throw Error('汇总销售不能整体清空，请到单一范围修改');const available=rs.filter(r=>num(r.s27)&&num(r.r27));let denom=sum(available.map(r=>r.s27)),basis='s27';if(denom<=0){denom=sum(available.map(r=>r.s26));basis='s26'}if(denom<=0)throw Error('无已有销售权重，不能分配；未提供部分不补0');available.forEach(r=>{r.s27=value*r[basis]/denom;r.manual=true;r.manualOrigin='user'})}
+ if(next.targetGroups27.length)syncAppliedTargets27(next);state=next;
+}
+function modifyRate(grade,value){if(value!==null&&(!num(value)||Math.abs(value)>1000))throw Error('ROA数值无效');const next=clone(state),rs=next.records.filter(r=>next.selected.includes(r.entity)&&r.pid===next.view.tab&&r.grade===grade),available=rs.length===1?rs:rs.filter(r=>num(r.s27));if(!available.length)throw Error('未提供销售，请到单一范围补充已确认数据');if(value===null&&available.some(r=>r.s27>0))throw Error('已有销售时ROA不能留空');available.forEach(r=>r.r27=value===null?null:value/100);state=next;if(available.every(r=>r.s27===0))message('27年ROA假设已保存；0规模仍显示26参考，恢复正销售后使用27假设。')}
+function applyTarget(unlockLegacy=false){
+ const t=targetInfo();if(!t.complete)throw Error('目标未填完整，不能把部分合计当完整目标');const next=clone(state),rows=next.records.filter(r=>next.selected.includes(r.entity)),legacy=rows.filter(r=>r.manual&&r.manualOrigin==='legacy');
+ if(unlockLegacy){
+  if(!legacy.length)throw Error('当前范围没有可解锁的旧版手动档');
+  if(!confirm('将解锁本范围 '+legacy.length+' 个旧版手动销售，并按当前26/k与目标重算，不再保留导入或当前的27年产品结构。ROA假设和新版真实手动档保留。取消则不变。'))return;
+  legacy.forEach(r=>{r.manual=false;r.manualOrigin=null});
+  if(CONFIG.mode==='province'){const key=next.selected.length>1?'ALL':next.selected[0];activate27(next,[{key,ids:[...next.selected],target:t.value}])}
+  else{const ids=next.selected.filter(c=>c in next.targets);if(ids.length!==next.selected.length||!targetSummary(next,ids).complete)throw Error('所选中心目标未填齐');activate27(next,ids.map(e=>({key:e,ids:[e],target:next.targets[e]})))}
+  state=next;render(true);message('已按26年结构与k重算至目标；导入的27年结构未保留。26基期未改。');return;
+ }
+ if(CONFIG.mode==='province')scale(next,t.value);else applyTargets(next);state=next;render(true);message('已按当前27年结构同比缩放至目标，产品占比保持不变；随后改分产品会同步总规模，不会把差额塞入单一产品。26基期未改。');
+}
+function applyTarget26(){
+ const info=targetInfo('26');if(!info.complete)throw Error('26目标未填齐；不将部分合计当完整目标');
+ const next=clone(state),groups=CONFIG.mode==='province'?[{ids:next.selected,target:info.value}]:next.selected.map(e=>({ids:[e],target:next.targets26[e]}));
+ for(const g of groups){g.current=total(next,g.ids).s26;if(!(g.current>0)&&!(g.current===0&&g.target===0))throw Error(g.ids.join('、')+'26规模为0或未提供，不能按比例放大至该目标');}
+ for(const g of groups)if(g.current>0)next.records.filter(r=>g.ids.includes(r.entity)).forEach(r=>{if(num(r.s26))r.s26*=g.target/g.current});
+ syncPeriods26(next,true);recalc(next,false);state=next;render(true);message('26年已按目标等比例调整，可在产品/评级11—12月预计继续微调；26固定参考ROA不变。自动27按当前26/k更新，手动27保留。');
+}
+function workbook(){
+ const wb=XLSX.utils.book_new();
+ const add=(name,head,rows)=>{const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,i)=>({wch:i===13?60:i<3?24:22}));
+ for(const k of Object.keys(ws)){const cell=ws[k];if(cell&&cell.t==='n'){const h=String(head[XLSX.utils.decode_cell(k).c]);cell.z=h.includes('(pp)')?'0.0" pp"':/ROA|对账率|占本产品|占全产品|规模\(%\)/.test(h)?'0.0%':'#,##0.0'}}XLSX.utils.book_append_sheet(wb,ws,name)};
+ add('参数',['字段','值'],[['版本',MODEL.version],['布局','v8.8-original'],['模式',CONFIG.mode],['k',state.k],['选择',state.selected.join('|')],['拖k保持',state.keep?1:0],['步长',state.view.step],['锁定产品',state.view.lock?1:0],['产品',state.view.tab],['单位','百万；ROA/占比为小数，pp列为百分点数值'],['口径',denominator()],['方案结构','v8.8'],['26分段口径','v8.7-period-sales'],['27目标模式','v8.8-scale-current'],['26固定口径','v8.5-fixed-reference'],['26期间','原1—11月，当前为全年测算，不自动年化']]);
+ const sets=CONFIG.mode==='province'?[['XX分公司',['RA','RB']],['A区',['RA']],['B区',['RB']]]:[[CONFIG.mode==='chengdu'?'A区汇总':'B区汇总',own()],...own().map(e=>[e,[e]])];
+ let summ=[];for(const [name,ids] of sets)for(const pid of [null,...MODEL.products.map(p=>p.id)]){const m=pid?metric(state,ids,pid):total(state,ids);summ.push([name,pid?pname(pid):denominator(),m.r26,m.s26,pid?m.all26:div(m.s26,m.s26),m.displayR27,m.s27,pid?m.all27:div(m.s27,m.s27),m.net26,m.displayNet27,m.adj26,m.adj27,m.s26JanOct,m.s26NovDec])}
+ add(CONFIG.mode==='province'?'范围汇总':'中心汇总',['范围','产品','26年ROA','26年销售','26年占全产品','27年ROA','27年销售','27年占全产品','26年净ROA','27年净ROA','26年对账金额（含固定ROA差额）','27年对账金额','26年1—11月销售','26年11—12月预计'],summ);
+ const entities=[...new Set(state.records.map(r=>r.entity))],rows=detailRows(state,entities).map(r=>[...r,state.records.find(x=>x.entity===r[0]&&pname(x.pid)===r[1]&&x.grade===r[2]).id]);
+ add('评级明细',[...DETAIL_HEAD.map(h=>h.replace('中心/范围','范围').replace('26年销售(百万元)','26年全年销售(自动合计)').replace('27年ROA','27年ROA假设(计算用)')),'行ID（勿改）','27年显示ROA(0规模为26参考)'],rows.map(r=>[...r,displayRoa27(state,[r[0]],state.records.find(x=>x.id===r[14]).pid,r[2])]));
+ add('26分段销售',['行ID（勿改）','范围/中心','产品','评级','26年1—11月销售（只读）','26年11—12月预计（可改）','26年全年销售（自动合计）'],state.records.map(r=>[r.id,r.entity,pname(r.pid),r.grade,r.s26JanOct,r.s26NovDec,r.s26]));
+ let hm=[];for(const [label,ids] of sets)for(const p of MODEL.products){const m=metric(state,ids,p.id);hm.push([label,p.name,m.s26,m.s27,m.growth,m.all26,m.all27,num(m.allChange)?m.allChange*100:null]);}
+ add('产品占比',['范围','产品','26年规模','27年规模','较26年规模(%)','26年占全产品','占全产品','较26年占比变化(pp)'],hm);
+ if(CONFIG.mode==='province')add('范围目标',['范围','目标(百万)','状态'],['ALL','RA','RB'].map(k=>[k,state.rangeTargets[k],state.rangeTargets[k]===null?'未填':'已填']));
+ else add('中心目标',['中心','目标(百万)','状态'],own().map(k=>[k,state.targets[k],state.targets[k]===null?'未填':'已填']));
+ const targetKeys=CONFIG.mode==='province'?['ALL','RA','RB']:own(),target26=CONFIG.mode==='province'?state.rangeTargets26:state.targets26;
+ add('26年目标',['范围/中心','26目标(百万)','状态'],targetKeys.map(k=>[k,target26[k],target26[k]===null?'未填':'已填']));
+ add('26固定锚点',['行ID','原1—11月销售','固定评级ROA','原按规模对账率'],state.anchors26.records.map(r=>[r.id,r.s26,r.r26,MODEL.recon[state.records.find(x=>x.id===r.id).parent]]));
+ add('27计算状态',['行ID','手动27销售','范围/中心','自动放大系数','手动来源','导出时27销售（校验用）'],state.records.map(r=>[r.id,r.manual?1:0,r.entity,state.multipliers[r.entity]??1,r.manualOrigin,r.s27]));
+ add('27有效目标',['目标键','来源范围','有效目标(百万)'],state.targetGroups27.map(g=>[g.key,g.ids.join('|'),g.target]));
+ let ledger=[];for(const [name,ids] of sets)for(const pid of [null,...MODEL.products.map(p=>p.id)]){const q=ledger26(state,ids,pid);ledger.push([name,pid?pname(pid):denominator(),q.s26,q.r26,q.structureR26,q.net26,q.structureNet26,q.raw26,q.baseAdj26,q.childProfit26,q.layerAdj26,q.inheritedFixedAdj26,q.fixedAdj26,q.adj26,q.p26,q.anchorAvailable26?'固定原锚点':'原产品未提供，无原锚点；不编造']);}
+ add('26固定ROA对账',['范围/中心','产品','26当前销售','26固定参考产品ROA','26当前结构产品ROA','26固定参考净ROA','26当前结构净ROA','评级利润和','原按规模对账','下级净利润和','本层固定ROA差额','下级累计固定差额','累计固定ROA差额','全部对账','26固定口径净利润','说明'],ledger);
+ add('口径',['项目','说明'],CONFIG.mode==='province'?[['来源','示例数据；全公司=A区+B区；原产品E保留'],['对账','固定继承A区/B区对账率，按当年各自销售比例计入'],['目标','仅范围目标，原放大目标位置填写；未填不是0']]:[['来源','示例数据；原1—11月基期，当前为全年测算；不自动年化'],['覆盖','示例：其他类并入产品E；仅某中心产品F未提供，相关分母为当前已提供产品合计'],['目标','在原放大目标输入各中心独立值，汇总向上加总并显示填写覆盖'],['对账','逐档ROA及按规模对账率继承v7所属范围，不强制加权ROA相同']]);
+ XLSX.utils.sheet_add_aoa(wb.Sheets['口径'],[['26分段','1—11月取内置原数只读；在26分段销售sheet改11—12预计，全年自动合计；不允许负预计'],['0规模ROA','仅显示26固定参考；计算用27假设仍在评级明细中单列保留，不参与零规模权重'],['27目标联动','有效目标独立保存；k只调整自动档结构，真实手动保持，清除手动不取消有效目标'],['Excel手动保护','改27销售且不改导出销售校验列，会自动标为真实手动；不满足有效目标的文件整份拒绝'],['省26分配','XX分公司按当前评级两地比例分配；零档用本产品/全产品已知范围权重。产品全0先填一个评级，不猜评级结构']],{origin:-1});
+ return wb;
+}
+function parseWorkbook(wb){
+ const sameExcelNumber=(a,b)=>a===b||(num(a)&&num(b)&&Math.abs(a-b)<=periodTolerance26(a,b));
+ const arr=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null}):null,param=Object.fromEntries((arr('参数')||[]).slice(1));
+ if(param['版本']!==MODEL.version||param['模式']!==CONFIG.mode)throw Error('Excel版本或范围不匹配，请使用本版模板');
+ const next=clone(state);next.layout='v8.8-original';next.scenarioSchema='v8.8';next.targetGroups27=[];next.targets26=clone(init().targets26);next.rangeTargets26=clone(init().rangeTargets26);const by=Object.fromEntries(next.records.map(r=>[r.id,r])),rows=arr('评级明细');if(!rows)throw Error('缺评级明细');const seen=new Set();
+ for(const row of rows.slice(1).filter(r=>r[14])){const r=by[row[14]];if(!r||seen.has(r.id))throw Error('未知/重复评级：'+row[14]);seen.add(r.id);if(row[0]!==r.entity||row[1]!==pname(r.pid)||row[2]!==r.grade)throw Error('评级身份不匹配：'+r.id);r.s26=row[4];r.r27=row[7];r.s27=row[8];r.manual=true;r.manualOrigin='legacy';}
+ if(seen.size!==next.records.length)throw Error('评级行缺失，拒绝部分覆盖');next.k=param.k;next.selected=String(param['选择']).split('|');next.keep=param['拖k保持']===1;next.view={tab:param['产品'],step:param['步长'],lock:param['锁定产品']===1};
+ const targets=arr(CONFIG.mode==='province'?'范围目标':'中心目标');if(!targets)throw Error('缺少本版目标sheet');const allowed=CONFIG.mode==='province'?['ALL','RA','RB']:own(),ts=new Set();
+ for(const row of targets.slice(1).filter(r=>r[0])){if(!allowed.includes(row[0])||ts.has(row[0]))throw Error('目标范围未知或重复');ts.add(row[0]);if(CONFIG.mode==='province')next.rangeTargets[row[0]]=row[1];else next.targets[row[0]]=row[1]}
+ if(ts.size!==allowed.length)throw Error('目标行缺失；未填请留空，不删行');
+ const a26=arr('26年目标');if(a26){const seen26=new Set();for(const r of a26.slice(1).filter(r=>r[0])){if(!allowed.includes(r[0])||seen26.has(r[0]))throw Error('26目标未知或重复');seen26.add(r[0]);(CONFIG.mode==='province'?next.rangeTargets26:next.targets26)[r[0]]=r[1];}if(seen26.size!==allowed.length)throw Error('26目标行缺失');}
+ const anchors=arr('26固定锚点');if(param['26固定口径']==='v8.5-fixed-reference'&&(!anchors||!a26||!arr('27计算状态')))throw Error('V8.5模板缺26目标/固定锚点/27计算状态sheet');
+ if(anchors){/* 文件内26固定锚点忽略，导入后用本版内置锚点 */}
+ const calc=arr('27计算状态');if(calc){if(['v8.6','v8.7','v8.8'].includes(param['方案结构'])&&calc[0]?.[5]!=='导出时27销售（校验用）')throw Error('缺少V8.6导出销售校验列');const ids=new Set(),multipliers={};for(const r of calc.slice(1).filter(r=>r[0])){const row=by[r[0]];if(!row||ids.has(r[0])||row.entity!==r[2]||![0,1].includes(r[1])||!num(r[3])||r[3]<0)throw Error('27计算状态无效');if(r[2] in multipliers&&multipliers[r[2]]!==r[3])throw Error('27同范围放大系数不一致');multipliers[r[2]]=r[3];row.manual=r[1]===1;row.manualOrigin=row.manual?(['v8.6','v8.7'].includes(param['方案结构'])?r[4]:'legacy'):null;if(['v8.6','v8.7','v8.8'].includes(param['方案结构'])){if(r[5]!==null&&(!num(r[5])||r[5]<0))throw Error('导出销售校验列无效');if(row.s27!==r[5]){row.manual=true;row.manualOrigin='user'}}ids.add(r[0]);}if(ids.size!==next.records.length)throw Error('27计算状态行缺失');next.multipliers=multipliers;}
+ if(['v8.6','v8.7'].includes(param['方案结构'])&&param['27目标模式']!=='v8.6-linked')throw Error('V8.6缺少27目标模式参数');if(param['方案结构']==='v8.8'&&param['27目标模式']!=='v8.8-scale-current')throw Error('V8.8缺少27目标模式参数'); const period=arr('26分段销售');
+ if(param['26分段口径']==='v8.7-period-sales'&&!period)throw Error('缺26分段销售sheet');
+ if(param['26分段口径']==='v8.7-period-sales'){
+  const seenP=new Set(),orig=Object.fromEntries(anchorSnapshot(CONFIG.mode).records.map(r=>[r.id,r]));
+  for(const row of period.slice(1).filter(r=>r[0])){const r=by[row[0]],b=orig[row[0]];if(!r||seenP.has(r.id)||row[1]!==r.entity||row[2]!==pname(r.pid)||row[3]!==r.grade)throw Error('26分段行未知/重复/身份改变');seenP.add(r.id);
+   r.s26JanOct=b.s26;r.s26NovDec=row[5];if(b.s26===null){r.s26=null;r.s26NovDec=null;}
+   else{if(!num(row[5])||row[5]<0)throw Error('11—12月预计须为非负数；未新增填0');const annual=b.s26+row[5];r.s26=num(row[6])&&Math.abs(row[6]-annual)<=periodTolerance26(row[6],annual)?row[6]:annual;}
+  }
+  if(seenP.size!==next.records.length)throw Error('26分段行缺失');
+ }else for(const r of next.records){delete r.s26JanOct;delete r.s26NovDec;}
+const effective=arr('27有效目标');if(param['27目标模式']==='v8.6-linked'&&!effective)throw Error('缺少27有效目标sheet');if(effective)next.targetGroups27=effective.slice(1).filter(r=>r[0]).map(r=>({key:r[0],ids:String(r[1]).split('|'),target:r[2]}));
+ next.anchors26=anchorSnapshot(CONFIG.mode);return validate(next);
+}
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function importFile(file){try{if(!file)return;const next=file.name.toLowerCase().endsWith('.json')?validate(JSON.parse(await file.text())):parseWorkbook(XLSX.read(await file.arrayBuffer(),{type:'array'}));state=next;render(true);message('已校验导入：原1—11月未改，11—12月与全年按分段口径核验；未提供仍缺失。')}catch(e){message('导入失败，原数据未改：'+e.message,true)}}
+document.addEventListener('change',e=>{const t=e.target;try{
+ if(['sc-t','sc26-t'].includes(t.id)){commitPrecision(t);return}
+ if(t.dataset.grade&&t.dataset.key){commitPrecision(t);return}
+ if(t.id==='klock'){state.keep=t.checked;save()}
+ if(t.id==='lock'){state.view.lock=t.checked;save()}
+ if(t.id==='f-imp'||t.id==='f-xl'){importFile(t.files[0]);t.value=''}
+ if(t.id==='h-t')commitPrecision(t);else if(['h-a','h-b'].includes(t.id))helper();
+ }catch(err){message(err.message,true);render(true)}});
+document.addEventListener('input',e=>{if(e.target.id!=='sc26-t')return;try{storeTarget(e.target.value,'26');renderScale()}catch(err){$('sc26-hint').textContent=err.message;$('sc26-go').disabled=true}});
+$('sc-t').addEventListener('input',e=>{try{storeTarget(e.target.value);renderScale()}catch(err){$('sc-hint').textContent=err.message;$('sc-go').disabled=true}});
+$('k-r').addEventListener('input',e=>{try{const next=clone(state);next.k=Number(e.target.value);recalc(next);state=next;render()}catch(err){e.target.value=state.k;message(err.message,true)}});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;try{
+ if(t.dataset.scope){selectScope(t.dataset.scope);return}
+ if(t.dataset.tab){state.view.tab=t.dataset.tab;render();return}
+ if(t.dataset.nudge){const grade=t.dataset.grade,m=metric(state,state.selected,state.view.tab,grade);modifyAmount(grade,'s27',Math.max(0,(m.s27||0)+Number(t.dataset.nudge)*state.view.step));render();return}
+ if(t.parentElement?.id==='seg-step'){state.view.step=Number(t.dataset.v);render();return}
+ if(t.dataset.f){const box=$(t.dataset.f),open=!box.classList.contains('open');box.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open));return}
+ if(t.id==='sc-go')applyTarget();
+ if(t.id==='sc-migrate')applyTarget(true);
+ if(t.id==='sc26-go')applyTarget26();
+ if(t.id==='btn-reset27'&&confirm('清除所选范围手动27销售，并按当前k及有效目标重算？26基期与有效27目标保留。')){const next=clone(state);next.records.filter(r=>next.selected.includes(r.entity)).forEach(r=>{r.manual=false;r.manualOrigin=null});for(const x of next.selected)next.multipliers[x]=1;recalc(next,false);state=next;render();message('所选手动27已清除；有效27目标仍生效，26基期/目标与ROA假设保留。');}
+ if(t.id==='btn-reset'&&confirm('恢复本版默认数据并清空目标？')){state=init();render(true);message('已恢复默认，26恢复原1—11月基期，11—12月预计为0（未提供仍缺失），26/27目标未填。')}
+ if(t.id==='btn-exp')download(CONFIG.filename+'-scenario.json',JSON.stringify(snapshot(),null,2),'application/json');
+ if(t.id==='btn-xl-out'||t.id==='btn-tpl')XLSX.writeFile(workbook(),CONFIG.filename+(t.id==='btn-tpl'?'-template':'-scenario')+'.xlsx');
+ if(t.id==='z-in'||t.id==='z-out'||t.id==='z-reset'){Z=t.id==='z-reset'?100:Math.min(160,Math.max(70,Z+(t.id==='z-in'?10:-10)));$('app').style.zoom=Z/100;$('z-val').textContent=Z+'%'}
+ if(t.id==='kib'){const b=$('kinfo'),open=!b.classList.contains('open');b.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open))}
+ }catch(err){message(err.message,true)}});
+// Retain v7 bulk-paste location, while validating the whole edit atomically.
+$('rt').addEventListener('paste',e=>{const target=e.target;if(!target.dataset.key||target.readOnly)return;const text=e.clipboardData.getData('text');if(!text.includes('\t')&&!text.includes('\n'))return;e.preventDefault();const backup=clone(state);
+ try{const table=$('rating-table'),trs=[...table.querySelectorAll('tbody tr')].filter(tr=>tr.querySelector('input[data-grade]')),start=trs.findIndex(tr=>tr.contains(target)),keys=['r27','s26JanOct','s26NovDec','s27'],startKey=keys.indexOf(target.dataset.key),lines=text.trimEnd().split(/\r?\n/);
+ for(let i=0;i<lines.length;i++){const tr=trs[start+i];if(!tr)throw Error('粘贴超过当前评级行数');let cells=lines[i].split('\t');if(cells.length>3&&isNaN(Number(cells[0])))cells.shift();for(let j=0;j<cells.length;j++){const key=keys[startKey+j];if(!key)break;const input=tr.querySelector('input[data-key="'+key+'"]');if(!input||input.readOnly)throw Error('粘贴涉及只读格');const raw=cells[j].trim().replace(/%$/,''),v=raw===''?null:Number(raw);if(v!==null&&!num(v))throw Error('粘贴有非数字');if(key==='r27')modifyRate(input.dataset.grade,v);else modifyAmount(input.dataset.grade,key,v)}}
+ render();message('已整块粘贴并校验。');}catch(err){state=backup;render();message('整块粘贴取消，未改数据：'+err.message,true)}});
+$('h-a').innerHTML=$('h-b').innerHTML='<option value="auto">自动选择</option>';
+$('h-apply').addEventListener('click',applyHelper);
+$('k-pend').textContent='应用目标按当前27年结构同比缩放。改明细后总规模同步变化；清除手动会按当前k及有效目标重算并覆盖27年结构。旧版手动若要改回26/k结构，需点解锁按钮确认。';
+formatPrecision($('h-t'),Number($('h-t').value),true);
+$('h-t').addEventListener('input',helper);
+render(true);
+window.__profit={...API,MODEL,CONFIG,get:()=>state,set:x=>{state=validate(x);render(true)},snapshot,validate,workbook,parseWorkbook,importFile,selectScope,targetInfo,parseAmount,storeTarget,applyTarget,applyTarget26,modifyAmount,modifyRate,render,scope,scopeName,setTab:x=>{state.view.tab=x;render()},zoom:()=>Z};
+</script></body></html>
