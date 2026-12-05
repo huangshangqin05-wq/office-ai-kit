@@ -1,0 +1,19 @@
+{
+  "name": "stockaskill",
+  "version": "upstream-main",
+  "owner": "axjing",
+  "updated_at": "2026-10-24",
+  "status": "active",
+  "maturity_tier": "community",
+  "lifecycle_stage": "library",
+  "license": "Apache-2.0",
+  "upstream_inspiration": "https://github.com/axjing/stockaskill",
+  "target_platforms": ["claude", "generic", "codex", "agent-skills-compatible"],
+  "intent": {
+    "job_to_be_done": "基于 AKShare + 本地 SQLite 缓存的多因子 A 股/港股/美股/ETF 选股、扫描、组合与回测（价值/质量/成长/动量/低波/市值）。",
+    "target_users": ["需要量化选股/诊断/回测的研究与交易辅助 agent"],
+    "inputs": ["股票/ETF 代码或中文名", "市场/主题/策略意图"],
+    "outputs": ["评分与 BUY/SELL/HOLD 信号", "扫描/组合/回测报告"],
+    "exclusions": ["全市场日更仓库式同步", "宽基公募基金平台研究"]
+  }
+}
