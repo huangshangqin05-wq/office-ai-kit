@@ -27,3 +27,10 @@
 | polyoddwatcher 的尖峰判断原理（© 2026 Sgdva） | — | MIT | `skills/stock-picking/skills/polymarket-anomaly/LICENSE-polyoddwatcher-MIT.txt` | 精简改写为无界面文字输出版 |
 
 **未收录（许可不兼容）**：梅花易数技能 [muyen/meihua-yishu](https://github.com/muyen/meihua-yishu)，许可 CC BY-NC-SA 4.0（非商业、相同方式共享），与本仓库 MIT 不兼容，仅在 README 中给出上游链接。
+
+## 照片风格技能（`skills/photo-style/`）
+
+这些提示词由本仓库作者整理、改写，随本仓库 MIT 许可发布。其中：
+- 双联海报一组的风格灵感来自公开的提示词帖示例图（原帖只有图片、没有提示词原文），提示词为本仓库作者看图后自行反推重写，不是原帖内容。
+- 「光之诗意」的灵感来自网上流传的英文提示词，本目录是改写的中文融合加强版。
+- `grok/` 的规格原文为韩文，来源不明；如权利人认为不宜公开，可从本仓库移除。
